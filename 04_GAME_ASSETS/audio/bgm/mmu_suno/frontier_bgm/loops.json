@@ -1,0 +1,132 @@
+{
+  "bgm_field_plains": {
+    "source": "field_p5a_f0cd3d0e.wav",
+    "loopStart": 2.577,
+    "loopEnd": 103.734,
+    "length": 101.157,
+    "beats": 192,
+    "contextSimilarity": 0.663,
+    "waveCorrelation": 0.109,
+    "gainDb": -0.7,
+    "peak": 0.546
+  },
+  "bgm_battle": {
+    "source": "battle_c4a_598541a7.wav",
+    "loopStart": 1.231,
+    "loopEnd": 77.824,
+    "length": 76.593,
+    "beats": 192,
+    "contextSimilarity": 0.891,
+    "waveCorrelation": 0.141,
+    "gainDb": -0.55,
+    "peak": 0.596
+  },
+  "bgm_field_desert": {
+    "source": "desert_s7b_c3e820c7.wav",
+    "loopStart": 28.955,
+    "loopEnd": 96.151,
+    "length": 67.196,
+    "beats": 112,
+    "contextSimilarity": 0.85,
+    "waveCorrelation": 0.627,
+    "gainDb": -0.68,
+    "peak": 0.558
+  },
+  "bgm_field_isles": {
+    "source": "island_i4b_164c29ab.wav",
+    "loopStart": 24.172,
+    "loopEnd": 98.478,
+    "length": 74.306,
+    "beats": 128,
+    "contextSimilarity": 0.928,
+    "waveCorrelation": 0.354,
+    "gainDb": 0.13,
+    "peak": 0.639
+  },
+  "bgm_dungeon": {
+    "source": "dungeon_d1a_fca61bba.wav",
+    "loopStart": 13.839,
+    "loopEnd": 104.414,
+    "length": 90.575,
+    "beats": 256,
+    "contextSimilarity": 0.927,
+    "waveCorrelation": 0.432,
+    "gainDb": -0.49,
+    "peak": 0.695
+  },
+  "bgm_last_boss": {
+    "source": "lastboss_l1a_daaf1fe5.wav",
+    "loopStart": 1.207,
+    "loopEnd": 95.548,
+    "length": 94.341,
+    "beats": 240,
+    "contextSimilarity": 0.875,
+    "waveCorrelation": 0.187,
+    "gainDb": 0.19,
+    "peak": 0.668
+  },
+  "bgm_boss": {
+    "source": "bgm_battle (derived, no Suno download)",
+    "tempo": 1.08,
+    "pitchSemitones": 1,
+    "filters": "bass=g=4:f=90,treble=g=2:f=6000,acompressor=threshold=-18dB:ratio=3:attack=10:release=120,extrastereo=m=1.3",
+    "length": 70.92,
+    "gainDb": 1.67,
+    "peak": 0.566
+  },
+  "bgm_field_highland": {
+    "source": "highland_1b_75401495.wav",
+    "loopStart": 21.92,
+    "loopEnd": 81.259,
+    "length": 59.339,
+    "beats": 128,
+    "contextSimilarity": 0.856,
+    "waveCorrelation": 0.473,
+    "gainDb": -0.98,
+    "peak": 0.523
+  },
+  "bgm_field_summit": {
+    "source": "summit_2b_01cc7ac1.wav",
+    "loopStart": 25.472,
+    "loopEnd": 110.273,
+    "length": 84.801,
+    "beats": 240,
+    "contextSimilarity": 0.797,
+    "waveCorrelation": 0.303,
+    "gainDb": -1.4,
+    "peak": 0.545
+  },
+  "bgm_village": {
+    "source": "village_3b_d678baad.wav",
+    "loopStart": 2.206,
+    "loopEnd": 116.001,
+    "length": 113.795,
+    "beats": 256,
+    "contextSimilarity": 0.901,
+    "waveCorrelation": 0.65,
+    "gainDb": -0.3,
+    "peak": 0.618
+  },
+  "bgm_dungeon_hq": {
+    "source": "dungeon_hq_4a_2da9b9f4.wav",
+    "loopStart": 18.878,
+    "loopEnd": 89.965,
+    "length": 71.087,
+    "beats": 112,
+    "contextSimilarity": 0.891,
+    "waveCorrelation": 0.349,
+    "gainDb": 0.14,
+    "peak": 0.552
+  },
+  "bgm_field_night": {
+    "source": "night_5b_15f8ad03.wav",
+    "loopStart": 9.915,
+    "loopEnd": 127.799,
+    "length": 117.884,
+    "beats": 288,
+    "contextSimilarity": 0.877,
+    "waveCorrelation": 0.276,
+    "gainDb": -1.13,
+    "peak": 0.521
+  }
+}

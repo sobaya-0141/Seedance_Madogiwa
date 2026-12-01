@@ -2,10 +2,11 @@
 
 キャラクターのセリフ音声はすべてローカルで生成する。**この表が唯一の正**。動画・ゲームなど媒体を問わず、キャラの声はここで指定したエンジン・設定を使う（勝手に別の声に変えない）。
 
-エンジンは2種類を併用する:
+エンジンは3種類を併用する:
 
 - **Irodori-TTS**（ゼロショットボイスクローン）: 本人の声サンプルがあるキャラ。`02_CHARACTERS/<キャラ>_voice.wav` を参照音声として渡し、本人に似た声で合成する。事前学習は不要（合成のたびに参照音声を渡す）。生成方法は `.claude/skills/seedance/irodori_speak.sh` を参照。
-- **VOICEVOX**: それ以外のキャラ。生成方法は `.claude/skills/seedance/voicevox_speak.sh` を参照。
+- **VOICEVOX**: 下表でVOICEVOXを指定したキャラ（たこさん・とーくん）。生成方法は `.claude/skills/seedance/voicevox_speak.sh` を参照。
+- **Gemini TTS**（`gemini-api tts`・`gemini-3.8-flash-tts`）: 下表に配役が無い**規定の声がない役**（ゲスト・オリジナル登場人物・名前のあるモブ・日本語以外のセリフ）と、新キャラの声サンプル作成の標準（2026-12-01〜。同僚MMUの`characters/VOICE_CAST.md`と同じ運用）。H3の素の生成ボイスやIrodori-TTSの参照音声なし生成より日本語が自然で、1本の動画分のセリフで数円。生成方法は `.claude/skills/audio-assets/gemini_tts.sh`、詳細は下記「規定の声がない役」。
 
 ## 配役
 
@@ -27,6 +28,17 @@
 - Irodori-TTSの**既定シード**は本人らしさが確認できたテイクの値。まずこのシードで生成し、抑揚や間が合わないセリフだけ別シードを試して良いテイクを選ぶ（同じシード＋同じテキストなら毎回同じ音声が出る）。
 - 参照音声を差し替える・追加するときは、`02_CHARACTERS/<キャラ>_voice.wav` を置き換え、各キャラ設定ファイル（`0N_<キャラ>.md`）の「声ファイル：」行も更新する。
 - 話者一覧の確認（VOICEVOX）: `curl -s http://127.0.0.1:50021/speakers`
+
+## 規定の声がない役（Gemini TTS標準・2026-12-01〜）
+
+上表に無い役＝ゲスト・オリジナル登場人物・名前のあるモブ・日本語以外のセリフは、**Gemini TTS**で作る（手順は`.claude/skills/audio-assets/SKILL.md` 2章）。
+
+- **既存メンバーの声は変えない**。上表のIrodori-TTS／VOICEVOXが正典で、Gemini TTSに置き換えない。
+- **オーディション**: 候補2〜3声で短いセリフを1本ずつ作り、ユーザーが選ぶ。声の一覧は`gemini-api voices list`。MMUの採用実績: 若い女性ヒロイン=`Leda`、劇場予告ナレーター=`Enceladus`。選んだ声・style・モデルはDialogue audio表に記録する（同じ入力でも毎回同じ音にはならないので、採用wavそのものを正典として残す）。
+- **演技指定**は短いstyle（"softly", "whispered urgently"）か本文中の短い角括弧タグ（`[sighs]` `[whispering]`）だけ。長いト書きは読み上げられる。読み間違いは本文をかなに直して作り直す。
+- **名前のない群衆・モブの掛け声**は従来どおり`Narrator_voice.wav`（H3の声サンプル方式）または生成モデルの素の声でよい。名前があり複数回話す役はGemini TTSで声を分ける。
+- **新キャラの声サンプル**: ユーザーが採用した3〜8秒のGemini TTS音声を`02_CHARACTERS/<Name>_voice.wav`に置き、この表に「Gemini TTS（voice <Voice>）で作成。以後はIrodori-TTSの参照音声としても使う」と追記する。
+- **クレジット**: VOICEVOXのような動画内表記の義務はない（Gemini APIの利用規約に従う。生成音声にはSynthIDの透かしが入る）。
 
 ## 本人の声のクローンについて（重要）
 
@@ -92,4 +104,4 @@ curl --fail --silent --show-error -X POST \
   -o takosan.wav
 ```
 
-読みは生成クエリと試聴で確認し、ASR一致だけで聴感を合格にしない。
+読みは生成クエリと試聴で確認し、ASR一致だけで聴感を合格にしない。試聴は、音を直接聴けるエージェント（Gemini CLI / Antigravity）は`read_file`で自分で行い、聴けないエージェント（Claude Code・Codex・Cursor）は`.claude/skills/audio-assets/listen.sh`でGeminiに聴かせるかユーザーに聴いてもらう（Whisper等の文字起こしモデルを別に用意しない。詳細は`CLAUDE.md`「実行エージェント差分」）。
