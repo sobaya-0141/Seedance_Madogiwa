@@ -7,7 +7,7 @@ description: 動画制作スキル（/seedance・/local-video）で生成され�
 
 動画制作スキルが生成したキーフレーム・参考画像を、動画生成に投入する**前に**検証するスキル。キーフレームの誤りは動画側で忠実に補間・増幅されるため（間違った状態間の補間、夜で描かれた昼の場面、瞬間移動するドアノブ等）、このスキルで欠陥を動画生成前に潰す。
 
-**実行主体はClaude Code・Cursor・Codexのいずれでもよい**（symlinkは`.cursor/skills/`と`.agents/skills/`の両方に張ってある）。ただしステップ3のVLM一括検証にはローカルのOllamaが必要。Ollamaを導入できない環境で実行する場合はステップ3をスキップし、その代わりに**ステップ4の目視検証を全フレーム・全チェックリスト項目について行い**、レポートに「VLM検証は未実施」と明記する（実施していない検証を実施済みとして報告しない）。以降の「Claude」は実行エージェント自身（Claude Code / Cursor / Codex）と読み替える。
+**実行主体はClaude Code・Cursor・Codex・Gemini（Gemini CLI / Antigravity）のいずれでもよい**（symlinkは`.cursor/skills/`と`.agents/skills/`の両方に張ってある。Gemini系は`.agents/skills/`を読む）。ただしステップ3のVLM一括検証にはローカルのOllamaが必要。Ollamaを導入できない環境で実行する場合はステップ3をスキップし、その代わりに**ステップ4の目視検証を全フレーム・全チェックリスト項目について行い**、レポートに「VLM検証は未実施」と明記する（実施していない検証を実施済みとして報告しない）。以降の「Claude」は実行エージェント自身（Claude Code / Cursor / Codex / Gemini）と読み替え、「Readで開く」はGemini系では`read_file`で開くと読み替える（`CLAUDE.md`「実行エージェント差分」）。
 
 ## 検証対象と原則
 

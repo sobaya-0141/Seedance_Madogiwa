@@ -11,6 +11,10 @@ Measured 2026-10 with this script:
   H3, 1.2-1.5 s lines + SFX (37 ch3/ch9; Turbo 8step v1.0, v1.1 and 4step alike) 0.41-0.56
   -> no difference between LoRA versions; H3 drifts from short attached lines, Wan keeps them.
 Rule of thumb: >= 0.9 the wav is used as-is; 0.8-0.9 check by ear; < 0.8 listen carefully (re-voiced or heavily mixed).
+"By ear": a Gemini-based agent (Gemini CLI / Antigravity) listens to the clip directly with read_file; Claude Code /
+Codex / Cursor cannot hear, so they run .claude/skills/audio-assets/listen.sh (Gemini as the ear) or ask the user.
+Do not add a separate ASR model (Whisper etc.) — text alone loses voice identity, reading and tone.
+Not applicable to the voice-sample mode (H3 synthesises the voice itself): there every chapter is listened to.
 
 usage: python3 .claude/skills/no-image-video/check_voice.py <clip.mp4> <attached.wav> [<clip2.mp4> <attached2.wav> ...]
 """
