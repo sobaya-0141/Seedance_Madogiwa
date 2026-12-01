@@ -101,6 +101,10 @@ def body_from_meta(meta: dict, video_id: str | None = None, privacy: str | None 
         "embeddable": meta.get("embeddable", True),
         "containsSyntheticMedia": meta.get("containsSyntheticMedia", True),
     }
+    if meta.get("publishAt"):  # scheduled release: YouTube needs privacyStatus private + a future ISO 8601 time
+        if status["privacyStatus"] != "private":
+            sys.exit("publishAt（予約公開）は privacyStatus=private のときだけ指定できます")
+        status["publishAt"] = meta["publishAt"]
     body = {"snippet": snippet, "status": status}
     if video_id:
         body["id"] = video_id
@@ -127,7 +131,8 @@ def cmd_status(a):
     v = items[0]
     print(json.dumps({
         "id": v["id"], "channelId": v["snippet"]["channelId"], "title": v["snippet"]["title"],
-        "privacyStatus": v["status"]["privacyStatus"], "uploadStatus": v["status"].get("uploadStatus"),
+        "privacyStatus": v["status"]["privacyStatus"], "publishAt": v["status"].get("publishAt"),
+        "uploadStatus": v["status"].get("uploadStatus"),
         "embeddable": v["status"].get("embeddable"), "containsSyntheticMedia": v["status"].get("containsSyntheticMedia"),
         "processing": v.get("processingDetails", {}).get("processingStatus"),
     }, ensure_ascii=False, indent=2))

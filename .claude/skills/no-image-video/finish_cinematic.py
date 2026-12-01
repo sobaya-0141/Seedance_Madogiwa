@@ -82,6 +82,8 @@ def main() -> None:
     ap.add_argument("--drone-from", type=int, default=0, help="chapter where the synth drone starts (default: first hit, else 1)")
     ap.add_argument("--smash-last", action="store_true", help="smash-cut the last chapter at the end of its loudest sound")
     ap.add_argument("--tail-black", type=float, default=1.0)
+    ap.add_argument("--trim", default="", help="cut chapters short after the frame check, e.g. ch3=10.5,ch5=12 (seconds "
+                    "kept from the start; used when H3 repeats a line at the end of a chapter)")
     ap.add_argument("--out", required=True, help="output path, relative to the run")
     a = ap.parse_args()
 
@@ -110,6 +112,7 @@ def main() -> None:
 
         starts, t = [], 0.0
         parts = []
+        trims = dict(kv.split("=", 1) for kv in a.trim.split(",") if kv.strip())
         for n, tk in enumerate(takes, 1):
             ch = f"ch{n}"
             clip = src / f"{ch}{'b' if tk == 'b' else ''}{a.suf}.mp4"
@@ -121,7 +124,8 @@ def main() -> None:
                 if want and got != want:
                     raise SystemExit(f"{clip.name}: {got} frames, workflow says {want} — regenerate this take")
             norm = tmp / f"{ch}.mov"
-            run(["ffmpeg", "-v", "error", "-y", "-i", str(clip), "-vf", f"scale={size},setsar=1,fps={fps}",
+            cut = ["-t", trims[ch]] if ch in trims else []
+            run(["ffmpeg", "-v", "error", "-y", "-i", str(clip), *cut, "-vf", f"scale={size},setsar=1,fps={fps}",
                  "-af", "aresample=48000,aformat=channel_layouts=stereo", "-c:v", "libx264", "-crf", "12",
                  "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", str(norm)])
             if a.smash_last and n == a.chapters:

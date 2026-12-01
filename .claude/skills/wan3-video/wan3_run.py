@@ -47,6 +47,8 @@ def chapter_inputs(run: Path, ch: str) -> tuple[str, list[str], list[str], int]:
         spec = json.load(open(manifest)).get(ch)
         if spec is None:
             raise SystemExit(f"{ch}: not in wan3_inputs.json")
+        if spec.get("prompt_file"):  # a Wan-only variant, e.g. when an H3 chapter's 2 wavs are merged into 1
+            prompt = (run / spec["prompt_file"]).read_text(encoding="utf-8").strip()
         return prompt, spec.get("images", []), spec.get("audio", []), int(spec["seconds"])
     wf = run / f"{ch}_workflow.json"
     if not wf.is_file():
