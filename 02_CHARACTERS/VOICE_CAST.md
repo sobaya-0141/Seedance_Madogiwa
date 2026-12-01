@@ -2,10 +2,29 @@
 
 キャラクターのセリフ音声はすべてローカルで生成する。**この表が唯一の正**。動画・ゲームなど媒体を問わず、キャラの声はここで指定したエンジン・設定を使う（勝手に別の声に変えない）。
 
-エンジンは2種類を併用する:
+エンジンは2種類を併用する（ボイスクローンのセリフは下記「3エンジンで候補を作る」のとおりVoxCPM2・Qwen3-TTSの候補も毎回作る）:
 
 - **Irodori-TTS**（ゼロショットボイスクローン）: 本人の声サンプルがあるキャラ。`02_CHARACTERS/<キャラ>_voice.wav` を参照音声として渡し、本人に似た声で合成する。事前学習は不要（合成のたびに参照音声を渡す）。生成方法は `.claude/skills/seedance/irodori_speak.sh` を参照。
 - **VOICEVOX**: それ以外のキャラ。生成方法は `.claude/skills/seedance/voicevox_speak.sh` を参照。
+
+### ボイスクローンのセリフは3エンジンで候補を作る（2026-10-30〜・必須）
+
+セリフによって合うエンジンが変わるため、下表で「Irodori-TTS」配役のキャラ（ボイスクローンのキャラ）のセリフwavを作るときは、**毎回Irodori-TTS・VoxCPM2・Qwen3-TTSの3エンジンで候補を作り、ユーザーが聴いて採用テイクを選ぶ**。参照音声（`<キャラ>_voice.wav`）と既定シードは3エンジン共通。VOICEVOXのキャラは従来どおりVOICEVOXだけで作る。
+
+- 生成: `.claude/skills/seedance/tts_candidates.py --line <出力ベース> <キャラ> "<セリフ>"`（`--jobs`でまとめて生成可。使い方はスクリプト冒頭）。候補は`<ベース>_irodori_<話速>x.wav` / `<ベース>_voxcpm2.wav` / `<ベース>_qwen3.wav`。そば屋のmonsterize加工もスクリプトが行う。
+- 自動チェック: 各候補をWhisper large-v3で書き起こしたCER（読み間違い・語抜け）、CAM++話者埋め込みでの参照音声との類似度（別人の声になったテイク）、発話途中の長い無音を測り、出力先の`tts_candidates.md`に一覧を書く。フラグ付きの候補はユーザーに出す前にシードを変えて作り直すか、フラグ付きであることを明示して提示する。
+- 参照音声の書き起こしは`02_CHARACTERS/voice_refs.json`（VoxCPM2・Qwen3-TTSが参照音声と一緒に使う）。参照音声を差し替えたらここも更新する。`verified: false`のキャラ（やめたろう・おかやまん）は聞き取りに自信がない箇所を含むので、本人に確認できたら直す。
+- エンジンの設置: VoxCPM2・Qwen3-TTSは`.claude/skills/seedance/tts_engines_setup.sh`（`~/tts_engines/`にエンジンごとのvenv。初回の生成時にモデル約12GBを自動ダウンロード）。未設置のエンジンは警告を出してスキップされる。
+- 2026-10-30の比較（福ギュン・やめたろう・おかやまん×3文）では、読みの正確さはIrodori・Qwen3が9/9、VoxCPM2が5/9。声の近さ（CAM++）はVoxCPM2がIrodoriより高く、Qwen3は3/9で別人の声になった。VoxCPM2・Qwen3はIrodoriより約10倍速い（M4 Maxで1文約3秒）。
+- Sarashina2.2-TTSも比較したが、**非商用ライセンス**のため標準の候補から外した（窓際族物語の公開動画は商用利用にあたる可能性がある）。
+
+| エンジン | モデル | ライセンス |
+|---|---|---|
+| Irodori-TTS | `Aratako/Irodori-TTS-v4-Large` | MIT＋Gemma Terms of Use（下記クレジット欄参照） |
+| VoxCPM2 | `openbmb/VoxCPM2`（voxcpm 2.0.3） | Apache-2.0 |
+| Qwen3-TTS | `Qwen/Qwen3-TTS-12Hz-1.7B-Base`（qwen-tts 0.1.1） | Apache-2.0 |
+
+3エンジンとも動画内クレジットは不要（VOICEVOXだけが対象）。本人の声のクローンについてのルール（下記）はどのエンジンでも同じ。
 
 ## 配役
 
