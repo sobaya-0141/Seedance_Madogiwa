@@ -24,5 +24,6 @@
 4. SPONSORストラップと正規名札は付けない。
 5. 表示名は「パチ福ギュン」で統一する。
 
-画像ファイル: `Pachi_Fukuchan_sheet.png`
+画像ファイル: `Pachi_Fukuchan_sheet.png` / `Pachi_Fukuchan_photo_sheet.png`
 プロンプト用同定句（英語）: Pachi Fukugyun — a fake copy of Fukugyun with medium black hair, a short black jacket, a white T-shirt, wide black pants and the both-hands-on-cheeks pose
+声ファイル: Pachi_Fukuchan_voice.wav（Irodori-TTS キャプション指定・seed 42。2026-11-30採用。配役の正典は`VOICE_CAST.md`）

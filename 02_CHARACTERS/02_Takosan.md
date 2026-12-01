@@ -14,4 +14,5 @@ NG変更: ローブ、触手。
 画像ファイル：Takosan.png
 キャラクターシート：Takosan_sheet.png（TOY DIORAMA 3Dモデルシート: 基準ポーズ4点（ニュートラル／開口／傾聴／首かしげ）＋三面図（正面・側面・背面）＋NG要素クローズアップ（黒い点目・白い丸手・底面から見た触手6本）＋カラーパレット。Seedance/CapCutの参照画像とキーフレーム生成の第一参照に使う）
 プロンプト用同定句（英語）：Takosan — the small expressionless alien-like creature in a black hooded robe, with a flat white face, two black dot eyes, two human arms and six octopus tentacles instead of legs
+声ファイル：Takosan_voice.wav（H3に渡す声サンプル7.4秒。本人の声ではなくIrodori-TTSのキャプション指定・参照音声なしで作成、2026-11-24採用。配役の正典は`VOICE_CAST.md`）
 ボクセルモデル：`04_GAME_ASSETS/voxel/models/takosan.glb`（両腕＋触手6本リグ。再生成は`04_GAME_ASSETS/voxel/tools/build_takosan_voxel_model.py`）

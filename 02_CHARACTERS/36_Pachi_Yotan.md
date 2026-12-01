@@ -7,21 +7,22 @@
 - 表示名: パチよーたん
 - 所属: 窓際会（偽物）
 - 役割: ロック担当の偽CTO
-- 外見: 肩までの金髪、黒いレザージャケット、黒いシャツ、黒いパンツ、黒いブーツ
-- 小道具: 黒いエレキギター
+- 外見: 肩までの金髪、安っぽい赤またはピンクのハート型サングラス、黒いレザージャケット、黒いシャツ、黒いパンツ、黒いブーツ。パンツの後ろ身頃は黒い補修布とほつれ糸が見える
+- 小道具: 弦が複数切れて切れ端が垂れた黒いエレキギター
 - 性格: いつも自信満々だが、ギターの音量調整だけは他人に任せる
 
 ## 正規よーたんとの差分
 
-添付画像の金髪ロッカーを基準にする。正規シートの顔・髪型・サングラス・アクセサリーをそのまま流用しない。パチよーたんはサングラスなしの目元と、別の金髪の流れで区別する。
+2026-11-26、ユーザーが「偽物っぽく寄せた」実写シート `Pachi_Yotan_photo_sheet.png` を正典にした。正規よーたんの**丸い紫レンズのサングラス**に寄せた**赤いハート形のサングラス**、傷だらけで弦の切れたギター、ぼろぼろの継ぎ当てで「安っぽい偽物」に見せる。正規シートの顔・サングラス・アクセサリーはそのまま流用しない。
 
 ## シート照合チェックリスト
 
-1. 肩までの明るい金髪がある。
-2. 黒いレザージャケットと黒い服を着る。
-3. 黒いエレキギターを持つ。
-4. 正規よーたんの丸いサングラスは付けない。
-5. 黒いパンツと黒いブーツを履く。
+1. 肩までの明るい金髪（後ろ姿でも同じ長さ）。
+2. **赤いハート形のサングラス**を掛けている（丸いサングラス・紫レンズは不合格）。
+3. 黒いレザージャケットと黒っぽいTシャツ。
+4. 黒いエレキギター（シングルカット・傷だらけ・弦が切れている）。
+5. 黒いパンツ（尻ポケットに継ぎ当て）、ウォレットチェーン、黒いブーツ。
 
-画像ファイル: `Pachi_Yotan_sheet.png`
-プロンプト用同定句（英語）: Pachi Yotan — a fake blond rock guitarist with shaggy shoulder-length golden hair, a confident half-smile, black leather jacket, black clothes and a black electric guitar
+画像ファイル: `Pachi_Yotan_photo_sheet.png`（正典・実写・2026-11-26〜）。旧イラストシート `Pachi_Yotan_sheet.png` は参考として残す
+プロンプト用同定句（英語）: Pachi Yotan — a fake blond rock guitarist with shaggy shoulder-length golden hair, cheap red heart-shaped sunglasses, a black leather jacket, a snapped-string black electric guitar, and visibly patched black trousers
+声ファイル: Pachi_Yotan_voice.wav（Irodori-TTS キャプション指定・seed 42。2026-11-26採用。配役の正典は`VOICE_CAST.md`）
