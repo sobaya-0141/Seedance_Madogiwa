@@ -5,7 +5,7 @@ description: 窓際族物語の動画をAlibaba Cloud Model StudioのWan 3.0 API
 
 # Wan 3.0 動画制作ワークフロー（Alibaba Cloud Model Studio API）
 
-**実行主体はClaude Code・Cursor・Codexのいずれでもよい**（`.agents/skills/`と`.cursor/skills/`の両方にsymlinkしてある）。
+**実行主体はClaude Code・Cursor・Codex・Gemini（Gemini CLI / Antigravity）のいずれでもよい**（`.agents/skills/`と`.cursor/skills/`の両方にsymlinkしてある。エージェントごとの道具の読み替え＝「Readで開く」・音の聴き方は`CLAUDE.md`「実行エージェント差分」。Gemini系は`.agents/skills/`を読む）
 
 ## 位置づけ
 
@@ -103,7 +103,7 @@ python3 -u .claude/skills/wan3-video/wan3_run.py 03_SCRIPTS/<run> --chapters ch3
 ## 5. 確認と結合
 
 1. 章ごとに9枚の中間フレームのグリッドを作って確認する（シート照合・人数・ショット割り・画面内文字・状態の連続性）。文字や小物はクロップして拡大する。
-2. セリフ章は声の再現度を測る（0.9以上なら添付wavがそのまま使われている）:
+2. セリフ章は声の再現度を測り（0.9以上なら添付wavがそのまま使われている）、別人声・言い間違いは`CLAUDE.md`「実行エージェント差分」の方法で聴いて確かめる（Gemini系は`read_file`で直接。それ以外は`.claude/skills/audio-assets/listen.sh`でGeminiに聴かせるかユーザー）:
 
 ```
 python3 .claude/skills/no-image-video/check_voice.py 03_SCRIPTS/<run>/out_wan3/ch3.mp4 03_SCRIPTS/<run>/ch3_line1_x.wav
@@ -142,5 +142,5 @@ python3 .claude/skills/no-image-video/finish_cinematic.py 03_SCRIPTS/<run> --mod
 - [ ] `wan3_setup.py`がOK（未設定の端末ではユーザーに設定してもらってから）
 - [ ] `/no-image-video`のゲート（全章・全シート`APPROVED`、採用テイクの音声）を満たしている
 - [ ] 送信した範囲ごとに、見積りを提示してユーザーの了承を取った
-- [ ] 全章をダウンロードし、フレームのグリッドとセリフ章の`check_voice.py`で確認した（ズレは報告した）
+- [ ] 全章をダウンロードし、フレームのグリッドとセリフ章の`check_voice.py`＋聴取（直接または`listen.sh`）で確認した（ズレは報告した）
 - [ ] `finish_cinematic.py --mode wan`で結合し、Driveの共有を戻すようユーザーに伝えた

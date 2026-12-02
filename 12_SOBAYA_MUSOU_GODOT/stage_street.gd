@@ -109,6 +109,7 @@ func _init() -> void:
 	goal_objective = "本社ビルに入館せよ！（エントランスで F 長押し）"
 	goal_banner = "機動隊長 撃破！"
 	goal_line = "出社です！"
+	gate_open_text = "規制線が開いた！ 奥へ進め"
 	win_banner = "本社ビル、入館！"
 	win_result = "麻布十番 突破"
 	views = [[Vector3(2.0, 4.5, 11.0), Vector3(0.0, 1.5, -15.0)], [Vector3(1.0, 4.5, -37.0), Vector3(0.0, 2.0, -50.0)], [Vector3(-2.0, 3.0, -67.0), Vector3(4.0, 8.0, -104.0)], [Vector3(-3.5, 2.4, -36.5), Vector3(-9.0, 1.4, -45.0)], [Vector3(-3.0, 1.8, -72.0), Vector3(-7.5, 3.2, -78.0)], [Vector3(-2.0, 2.0, -66.0), Vector3(30.0, 30.0, -118.0)], [Vector3(-2.0, 2.2, -44.0), Vector3(-11.0, 3.5, -50.0)], [Vector3(3.0, 1.7, -10.0), Vector3(11.5, 3.0, -16.0)], [Vector3(-3.5, 2.6, -6.0), Vector3(-7.6, 3.0, 1.0)], [Vector3(6.5, 1.8, -7.0), Vector3(3.2, 0.7, -11.0)], [Vector3(-1.5, 2.2, -50.0), Vector3(-3.2, 1.2, -53.0)], [Vector3(4.0, 2.0, -64.0), Vector3(0.0, 0.8, -68.0)], [Vector3(3.5, 2.4, -61.5), Vector3(6.8, 1.2, -68.0)]]
@@ -397,6 +398,8 @@ func _build_station_front() -> void:
 	_obstacle(Rect2(10.1, -7.8, 1.0, 2.9), 1.9)
 	# 停車中のタクシー
 	var taxi := _prop("tripo/azabu/taxi", Vector3(3.2, 0.0, -11.0), 0.0, 4.7)   # Tripo 製（全長4.7m）
+	# 三角コーン（タクシーの後ろと、規制線の手前）
+	_cones([Vector3(2.0, 0, -14.8), Vector3(4.4, 0, -14.8), Vector3(-4.0, 0, -28.6), Vector3(-1.4, 0, -28.6), Vector3(1.4, 0, -28.6), Vector3(4.0, 0, -28.6)])
 	# 屋根の行灯を灯す（モデルの座標で測った行灯の範囲）
 	_glow_part(taxi, Vector3(-0.09, 0.372, -0.17), Vector3(0.09, 0.42, -0.055), Color(1.0, 0.9, 0.7), 2.2, 3.0)
 	# バス停と、バスを待つ人（騒ぎに動じない）
@@ -416,8 +419,8 @@ func _build_station_front() -> void:
 		_planter(p, Vector3(1.0, 0.6, 2.4))
 	for i in 6:
 		# 駐輪場の自転車（Blender 製のママチャリ。赤と銀を交互に）
-		_prop("blender/azabu/bicycle_red" if i % 3 == 0 else "blender/azabu/bicycle_silver", Vector3(10.2, 0.0, -14.0 - i * 0.7), PI * 0.5 + randf_range(-0.08, 0.08), 0.0, false)
-	_obstacle(Rect2(9.5, -18.0, 1.6, 4.4), 1.0)
+		# 軽い小物なので殴ると飛んでいく
+		_loose_prop("blender/azabu/bicycle_red" if i % 3 == 0 else "blender/azabu/bicycle_silver", Vector3(10.2, 0.0, -14.0 - i * 0.7), PI * 0.5 + randf_range(-0.08, 0.08))
 
 
 # ---------------------------------------------------------------- エリア2: 商店街
@@ -468,6 +471,7 @@ func _build_shotengai() -> void:
 	_prop("tripo/factory/truck", tr, 0.0, 6.8)   # 工場ステージと同じゴールデン麦酒のトラック（Tripo）
 	_sign("ゴールデン麦酒", tr + Vector3(1.4, 2.1, -1.0), 80, Color(0.75, 0.5, 0.05), PI * 0.5)
 	_sign("ゴールデン麦酒", tr + Vector3(-1.4, 2.1, -1.0), 80, Color(0.75, 0.5, 0.05), -PI * 0.5)
+	_cones([Vector3(-0.8, 0, -48.8), Vector3(-0.8, 0, -57.2), Vector3(-5.6, 0, -57.2), Vector3(-3.0, 0, -64.4), Vector3(3.0, 0, -64.4)])
 	# のぼり旗と植え込み
 	for p: Vector3 in [Vector3(7.2, 0, -38.0), Vector3(7.2, 0, -60.0), Vector3(-7.2, 0, -64.0)]:
 		_nobori(p)
@@ -505,6 +509,7 @@ func _build_plaza() -> void:
 	for x: float in [-4.0, -2.0, 2.0, 4.0]:
 		_prop("blender/azabu/bollard_steel", Vector3(x, 0.0, -70.5), 0.0, 0.0, false)
 		_obstacle(Rect2(x - 0.2, -70.7, 0.4, 0.4), 0.8)
+	_cones([Vector3(-6.0, 0, -71.6), Vector3(6.0, 0, -71.6), Vector3(-3.0, 0, -99.0), Vector3(3.0, 0, -99.0)])
 	# 出社する人（動じない）
 	bystanders.append({"pos": Vector3(-10.6, 0, -95.0), "yaw": PI * 0.3, "anim": "Idle_TalkingPhone", "cfg": "office_a"})
 	bystanders.append({"pos": Vector3(10.6, 0, -84.0), "yaw": -PI * 0.5, "anim": "Idle_FoldArms", "cfg": "office_b"})
@@ -564,8 +569,7 @@ func _bench(p: Vector3) -> void:
 	_obstacle(Rect2(p.x - 0.35, p.z - 1.0, 0.7, 2.0), 1.0)
 
 
-## のぼり旗（Blender 製）。モデルの中心は竿から +0.23m、旗の中心は中心から +0.11m（x）・高さ1.88m
+## のぼり旗（Blender 製）。モデルの中心は竿から +0.23m、旗の中心は中心から +0.11m（x）・高さ1.88m。軽い小物なので殴ると飛んでいく
 func _nobori(p: Vector3) -> void:
-	_prop("blender/azabu/nobori", p, 0.0, 0.0, false)
-	_sign("生\nビ\nー\nル", p + Vector3(0.11, 1.88, 0.02), 64, Color(1, 1, 1), 0.0)
-	_obstacle(Rect2(p.x - 0.45, p.z - 0.2, 0.9, 0.4), 3.0)
+	var h := _loose_prop("blender/azabu/nobori", p)
+	_sign("生\nビ\nー\nル", Vector3(0.11, 1.88, 0.02), 64, Color(1, 1, 1), 0.0, h)

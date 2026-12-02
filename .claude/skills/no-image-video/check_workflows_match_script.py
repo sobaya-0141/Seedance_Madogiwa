@@ -35,7 +35,7 @@ def main() -> None:
         raise SystemExit(f"missing script.md: {script}")
     text = script.read_text(encoding="utf-8")
 
-    sections = list(re.finditer(r"^### H3 inputs \(Chapter (\d+)\)\s*$", text, re.MULTILINE))
+    sections = list(re.finditer(r"^### H3 inputs \(Chapter (\d+[a-z]?)\)\s*$", text, re.MULTILINE))
     if not sections:
         raise SystemExit("no '### H3 inputs (Chapter N)' sections found")
 
