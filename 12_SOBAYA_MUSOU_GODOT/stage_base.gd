@@ -18,6 +18,7 @@ var start_line := ""             # 開始時のそば屋のひとこと
 var goal_objective := ""         # ボスを倒した後の目標表示
 var goal_banner := ""            # ボスを倒したときのバナー
 var goal_line := ""              # そのときのそば屋のひとこと
+var gate_open_text := "シャッターが開いた！ 奥へ進め"   # エリアの境目が開いたときの目標表示
 var win_banner := ""
 var win_result := ""
 # 見た目の確認用の定点カメラ: [カメラの位置, 注視点]（main.gd の --views-at で順に撮る）
@@ -30,6 +31,7 @@ var obstacle_heights: Array[float] = []   # 同じ順番で高さ。カメラの
 var gates: Array[Node3D] = []             # エリアの境目。open_gate() で開く
 # 戦いに加わらない人（通行人・一般社員）: {"pos", "yaw", "anim", "cfg"}。main.gd がマネキンを置く
 var bystanders: Array[Dictionary] = []
+var loose: Array[Dictionary] = []          # 殴ると飛んでいく軽い小物（椅子・観葉植物など）。当たり判定・ナビメッシュには入れない
 var goal_glow: OmniLight3D
 
 
@@ -117,6 +119,154 @@ func open_gate(i: int) -> void:
 			for c: Node3D in g.get_children():
 				var dir := signf(c.position.x) if absf(c.position.x) > 0.01 else 1.0
 				tw.tween_property(c, "position:x", c.position.x + dir * half_width, 1.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+
+
+# ---------------------------------------------------------------- 軽い小物（殴ると飛んでいく）
+
+const LOOSE_GRAVITY := 18.0
+
+
+## 軽い小物を置く。攻撃・吹っ飛んだ敵が当たると飛び、そば屋が歩いてぶつかると押されて滑る。
+## topple=true（三角コーンなど細長い物）は、飛ばされても押されても、動いたら必ず横倒しで止まる
+func _loose_prop(path: String, pos: Vector3, yaw := 0.0, fit := 0.0, fit_h := 0.0, topple := false) -> Node3D:
+	var holder := _prop(path, pos, yaw, fit, false, fit_h)
+	var size := _model_aabb(holder).size
+	loose.append({"n": holder, "home": holder.transform, "vel": Vector3.ZERO, "spin": Vector3.ZERO, "flying": false,
+		"r": maxf(size.x, size.z) * 0.5, "size": size, "topple": topple})
+	return holder
+
+
+## 三角コーン（Kenney City Kit Roads・高さ0.75m）。軽い小物なので殴ると飛んでいく
+func _cones(points: Array) -> void:
+	for p: Vector3 in points:
+		_loose_prop("city-kit-roads/construction-cone", p, randf() * TAU, 0.0, 0.75, true)
+
+
+## 攻撃の範囲（origin から reach 以内、fwd との角度が cone_cos 以内）の小物を飛ばす
+func knock_loose(origin: Vector3, fwd: Vector3, reach: float, cone_cos: float, push: float, launch: float) -> void:
+	for l: Dictionary in loose:
+		var n: Node3D = l.n
+		var d := n.position - origin
+		d.y = 0.0
+		if d.length() > reach + float(l.r):
+			continue
+		if cone_cos > -1.0 and d.length() > 0.6 and fwd.dot(d.normalized()) < cone_cos:
+			continue
+		_launch_loose(l, d.normalized() if d.length() > 0.05 else fwd, push * 0.9 + 3.0, launch * 0.8 + 4.0)
+
+
+func _launch_loose(l: Dictionary, dir: Vector3, speed: float, up: float) -> void:
+	l.vel = dir * speed * randf_range(0.8, 1.2) + Vector3.UP * up * randf_range(0.8, 1.2)
+	l.spin = Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized() * randf_range(6.0, 11.0)
+	l.flying = true
+
+
+## 毎フレームの動き。pusher（そば屋）が歩いてぶつかると押し、flyers（吹っ飛んでいる敵）が当たると飛ぶ
+func update_loose(delta: float, pusher: Vector3, flyers: Array[Vector3]) -> void:
+	for l: Dictionary in loose:
+		var n: Node3D = l.n
+		var r: float = l.r
+		if not l.flying:
+			for f: Vector3 in flyers:
+				var fd := n.position - f
+				fd.y = 0.0
+				if fd.length() < r + 0.7:
+					_launch_loose(l, fd.normalized() if fd.length() > 0.05 else Vector3.FORWARD, 7.0, 5.0)
+					break
+		if not l.flying:
+			var pd := n.position - pusher
+			pd.y = 0.0
+			if pd.length() < r + 0.45 and pd.length() > 0.01:
+				# 押されて滑る（小さく跳ねて、横向きに回る）
+				l.vel = pd.normalized() * 3.5 + Vector3.UP * 1.2
+				l.spin = Vector3.UP * randf_range(-4.0, 4.0)
+				l.flying = true
+			continue
+		var v: Vector3 = l.vel
+		v.y -= LOOSE_GRAVITY * delta
+		n.position += v * delta
+		var spin: Vector3 = l.spin
+		if spin.length() > 0.01:
+			n.basis = n.basis.rotated(spin.normalized(), spin.length() * delta).orthonormalized()
+		# 壁で跳ね返る
+		var lim := half_width - 0.3 - r * 0.5
+		if absf(n.position.x) > lim:
+			n.position.x = signf(n.position.x) * lim
+			v.x = -v.x * 0.4
+		n.position.z = clampf(n.position.z, end_z + 0.5, start_z)
+		if n.position.y <= 0.0 and v.y < 0.0:
+			n.position.y = 0.0
+			if v.y < -4.0:
+				v = Vector3(v.x * 0.55, -v.y * 0.3, v.z * 0.55)
+				l.spin = spin * 0.5
+			else:
+				_settle_loose(l)
+				continue
+		l.vel = v
+
+
+## 着地したら、立つか横倒しのどちらかに落ち着かせ、机などの中に入らないよう押し出す
+func _settle_loose(l: Dictionary) -> void:
+	var n: Node3D = l.n
+	var size: Vector3 = l.size
+	var up := n.basis.y
+	var yaw := atan2(n.basis.z.x, n.basis.z.z)
+	if up.y > 0.6 and not l.topple:
+		n.basis = Basis(Vector3.UP, yaw)
+		n.position.y = 0.0
+	else:
+		# 横倒し。先細りの物（三角コーン）は、底の縁と先端の両方が床に着くよう少し傾ける
+		var side := -1.0 if randf() < 0.5 else 1.0
+		var top := 0.12 if l.topple else 1.0
+		var tilt := atan2(size.z * 0.5 * (1.0 - top), size.y)
+		n.basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, side * (PI * 0.5 - tilt))
+		# 底面の4隅と上面の4隅（先細りの分だけ縮めた）のうち、いちばん低い点が床に着く高さにする
+		var low := INF
+		for cx: float in [-0.5, 0.5]:
+			for cz: float in [-0.5, 0.5]:
+				low = minf(low, (n.basis * Vector3(cx * size.x, 0.0, cz * size.z)).y)
+				low = minf(low, (n.basis * Vector3(cx * size.x * top, size.y, cz * size.z * top)).y)
+		n.position.y = -low
+	var p := Vector2(n.position.x, n.position.z)
+	for r: Rect2 in obstacles:
+		var g := r.grow(float(l.r) * 0.6)
+		if g.has_point(p):
+			var pushes := [p.x - g.position.x, g.end.x - p.x, p.y - g.position.y, g.end.y - p.y]
+			var m: float = pushes.min()
+			if m == pushes[0]:
+				p.x = g.position.x
+			elif m == pushes[1]:
+				p.x = g.end.x
+			elif m == pushes[2]:
+				p.y = g.position.y
+			else:
+				p.y = g.end.y
+	n.position.x = p.x
+	n.position.z = p.y
+	l.vel = Vector3.ZERO
+	l.spin = Vector3.ZERO
+	l.flying = false
+
+
+## 動作確認のログ用: 「元の場所から動いた数/全体の数（いま飛んでいる数）」
+func loose_status() -> String:
+	var moved := 0
+	var flying := 0
+	for l: Dictionary in loose:
+		if (l.n as Node3D).position.distance_to((l.home as Transform3D).origin) > 0.3:
+			moved += 1
+		if l.flying:
+			flying += 1
+	return "%d/%d(%d)" % [moved, loose.size(), flying]
+
+
+## やり直しのとき元の場所へ戻す
+func reset_loose() -> void:
+	for l: Dictionary in loose:
+		(l.n as Node3D).transform = l.home
+		l.vel = Vector3.ZERO
+		l.spin = Vector3.ZERO
+		l.flying = false
 
 
 func close_all() -> void:

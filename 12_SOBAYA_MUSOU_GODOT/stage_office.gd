@@ -73,9 +73,10 @@ func _init() -> void:
 	goal_objective = "立ち飲み処にビールを納品せよ！（カウンターで F 長押し）"
 	goal_banner = "警備本部長 撃破！"
 	goal_line = "開店準備です！"
+	gate_open_text = "ゲートが開いた！ 奥へ進め"
 	win_banner = "立ち飲み処、開店！"
 	win_result = "本社ビル 窓際まで到達"
-	views = [[Vector3(2.0, 4.0, 6.0), Vector3(0.0, 1.0, -20.0)], [Vector3(0.0, 4.5, -36.0), Vector3(0.0, 1.0, -56.0)], [Vector3(-2.0, 3.6, -68.0), Vector3(1.0, 2.0, -100.0)], [Vector3(5.0, 2.6, -79.0), Vector3(-1.0, 1.2, -93.0)]]
+	views = [[Vector3(2.0, 4.0, 6.0), Vector3(0.0, 1.0, -20.0)], [Vector3(0.0, 4.5, -36.0), Vector3(0.0, 1.0, -56.0)], [Vector3(-2.0, 3.6, -68.0), Vector3(1.0, 2.0, -100.0)], [Vector3(5.0, 2.6, -79.0), Vector3(-1.0, 1.2, -93.0)], [Vector3(2.0, 2.4, -90.0), Vector3(8.0, 0.8, -99.0)], [Vector3(-1.0, 2.6, -76.0), Vector3(-7.0, 0.8, -83.0)], [Vector3(0.0, 3.0, -52.0), Vector3(-6.5, 0.8, -61.0)]]
 
 
 func _build_stage() -> void:
@@ -157,9 +158,84 @@ func _build_lobby() -> void:
 			_box(Vector3(0.12, 0.3, 0.6), Vector3(side * (half_width - 0.05), 2.9, ez), Color(0.1, 0.1, 0.12), Color(1.0, 0.6, 0.2), 0.8)
 
 
+## コピー機（複合機）。箱を組み合わせて作る。正面（操作パネル側）が holder の +z
+func _copier(p: Vector3, yaw: float) -> void:
+	var h := Node3D.new()
+	h.position = p
+	h.rotation.y = yaw
+	add_child(h)
+	var white := Color(0.94, 0.94, 0.92)
+	_box(Vector3(1.0, 0.6, 0.7), Vector3(0, 0.3, 0), white, Color.BLACK, 0.0, h)                       # 給紙トレイの台
+	for ty: float in [0.2, 0.42]:
+		_box(Vector3(0.92, 0.015, 0.01), Vector3(0, ty, 0.355), Color(0.55, 0.56, 0.58), Color.BLACK, 0.0, h)   # 引き出しの継ぎ目
+	_box(Vector3(1.0, 0.42, 0.7), Vector3(0, 0.81, 0), white, Color.BLACK, 0.0, h)                     # 本体
+	_box(Vector3(0.62, 0.1, 0.5), Vector3(0.05, 0.9, 0.0), Color(0.3, 0.32, 0.35), Color.BLACK, 0.0, h)   # 排紙口
+	_box(Vector3(0.32, 0.03, 0.42), Vector3(-0.66, 0.72, 0.0), Color(0.85, 0.85, 0.84), Color.BLACK, 0.0, h)  # 横の排紙トレイ
+	_box(Vector3(0.98, 0.14, 0.66), Vector3(0, 1.09, -0.02), Color(0.22, 0.24, 0.28), Color.BLACK, 0.0, h)   # 原稿読み取り部（濃い色）
+	_box(Vector3(0.36, 0.05, 0.18), Vector3(0.26, 1.15, 0.3), Color(0.12, 0.13, 0.15), Color(0.3, 0.6, 1.0), 0.6, h)  # 操作パネル
+	_box(Vector3(0.6, 0.02, 0.4), Vector3(-0.08, 1.17, -0.05), Color(0.97, 0.97, 0.95), Color.BLACK, 0.0, h)  # 原稿
+
+
+## 集中ブース（布張りの仕切り・天板・座面・モニター）。開いている側が holder の +z
+func _booth(p: Vector3, yaw: float, color: Color) -> void:
+	var h := Node3D.new()
+	h.position = p
+	h.rotation.y = yaw
+	add_child(h)
+	_box(Vector3(1.5, 1.5, 0.08), Vector3(0, 0.75, -0.65), color, Color.BLACK, 0.0, h)
+	for sx: float in [-0.75, 0.75]:
+		_box(Vector3(0.08, 1.5, 1.3), Vector3(sx, 0.75, 0.0), color.lightened(0.15), Color.BLACK, 0.0, h)
+	_box(Vector3(1.34, 0.04, 0.55), Vector3(0, 0.74, -0.33), Color(0.75, 0.6, 0.42), Color.BLACK, 0.0, h)
+	_box(Vector3(0.9, 0.42, 0.42), Vector3(0, 0.21, 0.32), Color(0.38, 0.39, 0.41), Color.BLACK, 0.0, h)
+	_prop("furniture-kit/computerScreen", Vector3(0, 0.76, -0.5), 0.0, 0.5, false, 0.0, h)
+
+
+## 観葉植物。殴ると倒れて飛んでいく
 func _plant(p: Vector3) -> void:
-	_prop("blender/office/potted_palm", p, randf() * TAU, 0.0, false)
-	_obstacle(Rect2(p.x - 0.4, p.z - 0.4, 0.8, 0.8), 2.0)
+	_loose_prop("blender/office/potted_palm", p, randf() * TAU)
+
+
+## 椅子。face は座る人の向き。人が座っている椅子は動かさず、空いている椅子は殴ると飛んでいく
+func _chair(p: Vector3, face: float, seated_cfg := "", anim := "Sitting_Idle") -> void:
+	if seated_cfg == "":
+		_loose_prop("blender/office/office_chair", p, face + PI)
+	else:
+		_prop("blender/office/office_chair", p, face + PI, 0.0, false)
+		bystanders.append({"pos": p, "yaw": face, "anim": anim, "cfg": seated_cfg})
+
+
+## 島型のデスク（向かい合わせ2列×4席）。席の一般社員は動じず業務を続ける。rate は人が座っている割合
+## 4人掛けの島（Blender の desk_island、幅3.2m×奥行き1.6m）を90度回して、縦に2つ並べる
+## rows=1 なら島1つ（4席）
+func _desk_block(ix: float, iz: float, rng: RandomNumberGenerator, rate: float, rows := 2) -> void:
+	if rows == 1:
+		_prop("blender/office/desk_island", Vector3(ix, 0.0, iz), PI * 0.5, 0.0, false)
+		for k in 2:
+			for side: float in [-1.0, 1.0]:
+				var seated := rng.randf() < rate
+				var cfg: String = worker_cfgs[rng.randi() % worker_cfgs.size()] if seated else ""
+				_chair(Vector3(ix + side * 1.25, 0.0, iz - 0.8 + k * 1.6), -side * PI * 0.5, cfg)
+		_obstacle(Rect2(ix - 1.7, iz - 1.9, 3.4, 3.8), 1.3)
+		return
+	for dz: float in [-1.8, 1.8]:
+		_prop("blender/office/desk_island", Vector3(ix, 0.0, iz + dz), PI * 0.5, 0.0, false)
+	for k in 4:
+		var sz := iz - 2.6 + k * 1.6 + (0.2 if k >= 2 else -0.2)
+		for side: float in [-1.0, 1.0]:
+			var seated := rng.randf() < rate
+			var cfg: String = worker_cfgs[rng.randi() % worker_cfgs.size()] if seated else ""
+			_chair(Vector3(ix + side * 1.25, 0.0, sz), -side * PI * 0.5, cfg)
+	_obstacle(Rect2(ix - 1.7, iz - 3.7, 3.4, 7.4), 1.3)
+
+
+## 窓に向いた1人用の席（天板・脚・モニター・キーボードと椅子）。座る人は窓（-z）を向く
+func _window_desk(p: Vector3, seated_cfg := "") -> void:
+	_box(Vector3(1.4, 0.05, 0.6), p + Vector3(0, 0.74, 0), Color(0.78, 0.66, 0.5))
+	for lx: float in [-0.65, 0.65]:
+		_box(Vector3(0.05, 0.72, 0.55), p + Vector3(lx, 0.36, 0), Color(0.2, 0.2, 0.22))
+	_prop("furniture-kit/computerScreen", p + Vector3(0, 0.765, -0.12), PI, 0.5, false)
+	_prop("furniture-kit/computerKeyboard", p + Vector3(0, 0.765, 0.12), PI, 0.4, false)
+	_chair(p + Vector3(0, 0, 0.75), PI, seated_cfg)
 
 
 # ---------------------------------------------------------------- エリア2: 一般オフィス
@@ -171,18 +247,8 @@ func _build_office() -> void:
 	rng.seed = 1212
 	for ix: float in [-6.5, 6.5]:
 		for iz: float in [-38.0, -50.0]:
-			# 島型のデスク（向かい合わせ2列×4席）。席の一般社員は動じず業務を続ける
-			# 4人掛けの島（Blender の desk_island、幅3.2m×奥行き1.6m）を90度回して、縦に2つ並べる
-			for dz: float in [-1.8, 1.8]:
-				_prop("blender/office/desk_island", Vector3(ix, 0.0, iz + dz), PI * 0.5, 0.0, false)
-			for k in 4:
-				var sz := iz - 2.6 + k * 1.6 + (0.2 if k >= 2 else -0.2)
-				for side: float in [-1.0, 1.0]:
-					var cx := ix + side * 1.25
-					_prop("blender/office/office_chair", Vector3(cx, 0.0, sz), side * PI * 0.5, 0.0, false)
-					if rng.randf() < 0.7:
-						bystanders.append({"pos": Vector3(cx, 0.0, sz), "yaw": -side * PI * 0.5, "anim": "Sitting_Idle", "cfg": worker_cfgs[rng.randi() % worker_cfgs.size()]})
-			_obstacle(Rect2(ix - 1.7, iz - 3.7, 3.4, 7.4), 1.3)
+			_desk_block(ix, iz, rng, 0.7)
+	_desk_block(-6.5, -61.0, rng, 0.6)
 	# 会議室（ガラス張り）
 	var mr := Vector3(9.5, 0.0, -60.5)
 	for gx: float in [-3.4, 3.4]:
@@ -200,12 +266,11 @@ func _build_office() -> void:
 	# 壁際の本棚とゴミ箱
 	for bz: float in [-36.0, -38.5, -50.0]:
 		_prop("blender/office/bookshelf", Vector3(-12.75, 0.0, bz), PI * 0.5, 0.0)
-	_prop("furniture-kit/trashcan", Vector3(12.4, 0.0, -44.0), 0.0, 0.0, true, 0.6)
-	_prop("furniture-kit/coatRackStanding", Vector3(12.3, 0.0, -36.0), 0.0, 0.0, true, 1.8)
+	_loose_prop("furniture-kit/trashcan", Vector3(12.4, 0.0, -44.0), 0.0, 0.0, 0.6)
+	_loose_prop("furniture-kit/coatRackStanding", Vector3(12.3, 0.0, -36.0), 0.0, 0.0, 1.8)
 	# コピー機とホワイトボード
-	_box(Vector3(1.0, 1.1, 0.8), Vector3(-11.8, 0.55, -58.0), Color(0.88, 0.88, 0.86))
-	_box(Vector3(0.9, 0.05, 0.6), Vector3(-11.8, 1.13, -58.0), Color(0.2, 0.2, 0.22))
-	_obstacle(Rect2(-12.4, -58.5, 1.2, 1.0), 1.2)
+	_copier(Vector3(-12.4, 0.0, -58.0), PI * 0.5)
+	_obstacle(Rect2(-12.8, -58.85, 0.9, 1.4), 1.2)
 	_box(Vector3(0.06, 1.2, 2.4), Vector3(-12.9, 1.6, -45.0), Color(0.97, 0.97, 0.97))
 	_sign("今週の目標：\n真面目に業務", Vector3(-12.85, 1.6, -45.0), 40, Color(0.15, 0.3, 0.7), PI * 0.5).outline_size = 0
 	bystanders.append({"pos": Vector3(-11.6, 0, -61.0), "yaw": PI * 0.75, "anim": "Idle_TalkingPhone", "cfg": "office_a"})
@@ -242,20 +307,53 @@ func _build_madogiwa() -> void:
 	var paper := _box(Vector3(1.4, 0.8, 0.04), Vector3(-8.5, 5.6, -65.82), Color(0.97, 0.96, 0.92))
 	paper.rotation.z = 0.05
 	_sign("窓際族", Vector3(-8.5, 5.6, -65.78), 90, Color(0.1, 0.1, 0.1), 0.0).outline_size = 0
-	# ソファ・キャンプ用品・BBQ
+	# ソファ・BBQ
 	_prop("blender/office/red_sofa", Vector3(10.6, 0, -75.0), -PI * 0.5, 0.0, false)
 	_prop("blender/office/floor_lamp", Vector3(11.6, 0, -72.4), 0.0, 0.0, true)
 	for sz2: float in [-78.4, -71.6]:
 		_prop("blender/office/speaker", Vector3(12.2, 0, sz2), -PI * 0.5, 0.0, true)
 	_obstacle(Rect2(10.0, -76.4, 1.4, 2.8), 0.9)
-	_prop("blender/office/dome_tent", Vector3(10.4, 0.0, -86.0), -PI * 0.75, 0.0)
+	# 窓際族エリアも本社のフロアなので、一般のオフィス家具は普通にある（中央は戦う場所なので壁際に置く）
+	# 右の壁際: 集中ブース（布張りの仕切り）
+	var booth_colors := [Color(0.78, 0.76, 0.72), Color(0.62, 0.66, 0.52), Color(0.72, 0.44, 0.4)]
+	for k in 3:
+		_booth(Vector3(12.2, 0.0, -68.0 - k * 1.5), -PI * 0.5, booth_colors[k])
+	_obstacle(Rect2(11.4, -71.8, 1.6, 4.6), 1.5)
+	# 右奥: フリーアドレスの共用デスク（8席）と、コピー機
+	var rng2 := RandomNumberGenerator.new()
+	rng2.seed = 6600
+	_desk_block(9.0, -82.5, rng2, 0.4)
+	_desk_block(-6.2, -82.0, rng2, 0.5, 1)
+	_copier(Vector3(12.4, 0.0, -91.0), -PI * 0.5)
+	_obstacle(Rect2(11.9, -91.6, 0.9, 1.4), 1.2)
+	bystanders.append({"pos": Vector3(11.3, 0.0, -91.0), "yaw": PI * 0.5, "anim": "addon/Idle_Subtle", "cfg": "office_b"})
+	_obstacle(Rect2(10.8, -91.5, 0.8, 1.0), 1.8)
+	# 左奥: MTGスペース（テーブル・椅子・ホワイトボード）
+	var mt := Vector3(-8.6, 0.0, -96.6)
+	_box(Vector3(2.4, 0.06, 1.1), mt + Vector3(0, 0.74, 0), Color(0.72, 0.6, 0.45))
+	for lx: float in [-1.05, 1.05]:
+		_box(Vector3(0.08, 0.72, 0.9), mt + Vector3(lx, 0.36, 0), Color(0.25, 0.25, 0.27))
+	for cx: float in [-0.65, 0.65]:
+		for cz: float in [-0.85, 0.85]:
+			# 椅子のモデルは座る人と逆向き（yaw + PI）
+			var face := PI if cz > 0.0 else 0.0
+			var seated := (cx < 0.0) == (cz > 0.0)
+			_chair(mt + Vector3(cx, 0.0, cz), face, ("office_c" if cz > 0.0 else "office_a") if seated else "", "Sitting_Talking")
+	_obstacle(Rect2(mt.x - 1.4, mt.z - 1.4, 2.8, 2.8), 1.0)
+	_box(Vector3(0.06, 1.2, 2.4), Vector3(-12.9, 1.6, mt.z), Color(0.97, 0.97, 0.97))
+	_sign("窓際族 定例MTG\n議題：BBQの肉", Vector3(-12.85, 1.6, mt.z), 40, Color(0.15, 0.3, 0.7), PI * 0.5).outline_size = 0
+	# 窓に向いた「窓際席」（右奥。立ち飲み処の横）
+	for k in 4:
+		_window_desk(Vector3(4.8 + k * 1.6, 0.0, -98.9), "office_b" if k == 2 else "")
+	_obstacle(Rect2(4.0, -99.5, 6.4, 0.9), 1.0)
+	# 観葉植物
+	for p: Vector3 in [Vector3(-12.2, 0, -67.6), Vector3(12.2, 0, -97.8), Vector3(-12.2, 0, -98.6), Vector3(3.6, 0, -98.8), Vector3(6.2, 0, -66.8)]:
+		_plant(p)
 	# 酒屋の在庫: 樽と段ボール
 	for k in 3:
 		_prop("blender/office/barrel", Vector3(-4.6 + (k % 2) * 0.8, 0.0, -96.0 + k * 0.9), randf() * TAU, 0.0, true)
 	_prop("blender/office/cardboard_stack", Vector3(-11.4, 0.0, -84.0), 0.3, 0.0)
 	_prop("blender/office/aframe_sign", Vector3(-7.8, 0.0, -78.0), 0.4, 0.0)
-	_prop("survival-kit/bedroll", Vector3(8.2, 0.0, -88.6), 0.4, 1.9)
-	_prop("survival-kit/bucket", Vector3(8.6, 0.0, -84.2), 0.0, 0.0, true, 0.45)
 	var bbq := Vector3(-6.5, 0.0, -87.0)
 	_prop("blender/office/kettle_grill", bbq, 0.6, 0.0)
 	# やめ太郎の手配書（ワンピース風の手配書。段ボールの立て看板に貼ってある）
