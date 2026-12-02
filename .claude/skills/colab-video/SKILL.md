@@ -5,7 +5,7 @@ description: 窓際族物語の動画生成工程（/local-videoのステップ7
 
 # Colab動画制作ワークフロー（MiniMax H3 / LTX-2.5 on Google Colab）
 
-**実行主体はClaude Code・Cursor・Codexのいずれでもよい**（`/local-video`と同じ扱い。`.agents/skills/`と`.cursor/skills/`の両方にsymlinkしてある）。
+**実行主体はClaude Code・Cursor・Codex・Gemini（Gemini CLI / Antigravity）のいずれでもよい**（`/local-video`と同じ扱い。`.agents/skills/`と`.cursor/skills/`の両方にsymlinkしてある。エージェントごとの道具の読み替え＝「Readで開く」・音の聴き方は`CLAUDE.md`「実行エージェント差分」。Gemini系は`.agents/skills/`を読む）
 
 ## 位置づけ（local-videoの派生）
 
@@ -366,7 +366,7 @@ python3 .claude/skills/colab-video/build_ab_bench_notebook.py 03_SCRIPTS/<NN>_<s
 
 回収した`chN.mp4`をローカルのラン専用ディレクトリに置き、以降はlocal-video SKILL.mdのステップ8（結合→VOICEVOXクレジット焼き込み）→ステップ9（`validate_local_run_bundle.py`）をそのまま実行する。**検証が失敗したまま完了報告してはいけない**（local-videoと同一ルール）。
 
-**音声の扱い（2026-08実測で確定）**: H3の埋め込み音声は渡したwavと同等（エンベロープ一致・聴感で劣化なし）と確認済みのため、**セリフ入りチャプターも埋め込み音声をそのまま使ってよい**（Seedanceと同じ扱い。オフセット調整・載せ直しは不要）。パイロットの音声チェックで劣化・二重声を検出したランに限り、local-video SKILL.mdステップ8の載せ直し手順にフォールバックする。
+**音声の扱い（2026-08実測で確定）**: 回収した章の声の確認は`CLAUDE.md`「実行エージェント差分」の方法で行う（Gemini系は`read_file`で章のmp4を直接聴く。Claude Code・Codex・Cursorは`.claude/skills/audio-assets/listen.sh chN.mp4 --ref <Name>_voice.wav`でGeminiに聴かせるかユーザーに聴いてもらう。Whisper等の文字起こしは挟まない）。H3の埋め込み音声は渡したwavと同等（エンベロープ一致・聴感で劣化なし）と確認済みのため、**セリフ入りチャプターも埋め込み音声をそのまま使ってよい**（Seedanceと同じ扱い。オフセット調整・載せ直しは不要）。パイロットの音声チェックで劣化・二重声を検出したランに限り、local-video SKILL.mdステップ8の載せ直し手順にフォールバックする。
 
 ## 7. seedanceランからの変換（既定の素材供給元）
 

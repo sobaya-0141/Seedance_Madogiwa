@@ -169,6 +169,9 @@ func _build_yard() -> void:
 		_prop("tripo/factory/planter", Vector3(px, 0.0, 5.2), 0.0, 2.4)
 	for bx: float in [-5.0, -4.0, 4.0, 5.0]:
 		_prop("tripo/factory/bollard", Vector3(bx, 0.0, -27.6), 0.0, 0.0, true, 1.0)
+	# 三角コーン（トラックの横の荷下ろし場所と、倉庫の手前）
+	_cones([Vector3(-6.4, 0, -9.5), Vector3(-6.4, 0, -11.8), Vector3(-6.4, 0, -14.1), Vector3(6.4, 0, -16.0), Vector3(6.4, 0, -18.3),
+		Vector3(-6.4, 0, -27.4), Vector3(-2.8, 0, -27.4), Vector3(2.8, 0, -27.4), Vector3(6.4, 0, -27.4)])
 
 
 func _build_warehouse() -> void:
@@ -181,12 +184,13 @@ func _build_warehouse() -> void:
 	# 段ボールの山（Kenney Factory Kit）と、天井から吊った案内モニター
 	for p: Vector3 in [Vector3(-12.4, 0, -34.0), Vector3(12.4, 0, -45.0), Vector3(-12.4, 0, -55.0), Vector3(12.4, 0, -58.5)]:
 		_prop("factory-kit/box-large", p, randf_range(-0.2, 0.2), 1.6)
-		_prop("factory-kit/box-small", p + Vector3(0, 0.8, 0), randf() * TAU, 0.9, false)
+		_loose_prop("factory-kit/box-small", p + Vector3(0, 0.8, 0), randf() * TAU, 0.9)   # 上の小さい箱は殴ると落ちて飛ぶ
 	# 樽の山
 	for k: Vector3 in [Vector3(-1.5, 0, -44.0), Vector3(1.8, 0, -56.0)]:
 		_prop("tripo/factory/kegs", k, 0.0 if k.x < 0.0 else PI, 2.8)
 	# フォークリフト（Tripo）
 	_prop("tripo/factory/forklift", Vector3(3.4, 0.0, -40.5), -PI * 0.5 + 0.35, 3.2)
+	_cones([Vector3(1.4, 0, -38.6), Vector3(5.6, 0, -38.4), Vector3(1.6, 0, -42.8), Vector3(-0.2, 0, -46.6), Vector3(3.6, 0, -58.2), Vector3(-2.6, 0, -64.4), Vector3(2.6, 0, -64.4)])
 
 
 func _build_line() -> void:
