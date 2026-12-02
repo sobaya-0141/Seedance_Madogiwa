@@ -1,0 +1,23 @@
+{
+  "_comment": "ボイスクローン用参照音声の書き起こしと既定シード。VoxCPM2/Qwen3-TTSは参照音声の発話内容(text)を一緒に渡すと再現度が上がるため必須。配役の正典は VOICE_CAST.md。参照音声を差し替えたら text も書き直すこと（Whisper large-v3で起こして人手で補正）。verified=false は聞き取りに自信がない箇所を含む（本人に確認できたら true にする）。",
+  "Sobaya":   {"wav": "Sobaya_voice.wav",   "seed": 42,  "monsterize": true, "verified": true,
+               "text": "今日から新しい会社で業務開始、と思ったら、僕の席は違う場所だったみたい。窓からの景色が綺麗だし、今日から頑張るぞ。"},
+  "Fukuchan": {"wav": "Fukuchan_voice.wav", "seed": 42,  "verified": true,
+               "text": "株式会社ゆめみ、執行役員CCOを担当している、福太郎、通称ふくちゃんです。よろしくお願いします。ギュンギュンでーす。CCOっていうのは。"},
+  "Yametaro": {"wav": "Yametaro_voice.wav", "seed": 7,   "verified": false,
+               "text": "10歳の時にプログラミングを始めて、そこから未経験転職して、何社か渡り歩いて。"},
+  "Yotan":    {"wav": "Yotan_voice.wav",    "seed": 100, "verified": true,
+               "text": "やめたろうくん。今日の働き、見てたよ。ほら。"},
+  "Okayaman": {"wav": "Okayaman_voice.wav", "seed": 42,  "verified": false,
+               "text": "岡山、そば屋とやめ太郎の脱走を許したと聞いて、大変驚いています。"},
+  "Yumemin":  {"wav": "Yumemin_voice.wav",  "seed": 7,   "verified": true,
+               "text": "やめ太郎君も、僕と契約して、魔法少女になろうよ！"},
+  "Window":   {"wav": "Window_voice_dry.wav", "seed": 100, "verified": true,
+               "text": "わたしは窓。この世界を見守る、五つの窓のひとつ。そなたの来るのを、ずっと待っていた。"},
+  "Pachi_Yotan": {"wav": "Pachi_Yotan_voice.wav", "seed": 42, "verified": true,
+               "text": "おれはパチよーたん。窓際会のロック担当だ。この窓は、おれたちがいただいていくぜ。"},
+  "Pachi_Tokun": {"wav": "Pachi_Tokun_voice.wav", "seed": 7, "verified": true,
+               "text": "パチとーくんだよ。窓際会の社長さ。のんびりいこうよ、アロハ。窓はぜんぶ壊しちゃおう。"},
+  "Narrator": {"wav": "Narrator_voice.wav", "seed": 100, "verified": true,
+               "text": "プロフェッショナルの朝は遅い。午前11時42分。たこさんが出社した。"}
+}
