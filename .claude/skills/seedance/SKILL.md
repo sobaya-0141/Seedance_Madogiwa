@@ -1,6 +1,6 @@
 ---
 name: seedance
-description: 窓際族物語のストーリー（あらすじ）からSeedance用の台本・動画生成プロンプト・セリフ音声（VOICEVOX/Irodori-TTSボイスクローン）・Codex参考画像を作成するワークフロー。ユーザーからストーリーを渡されたとき、台本やSeedanceプロンプトの作成・修正を頼まれたとき、キャラのセリフ音声の生成を頼まれたとき、クリップの参考画像（キーフレーム）生成を頼まれたときに必ず使用する。
+description: 窓際族物語のストーリー（あらすじ）からSeedance用の台本・動画生成プロンプト・セリフ音声（VOICEVOX/ボイスクローンはIrodori-TTS・VoxCPM2・Qwen3-TTSの3候補）・Codex参考画像を作成するワークフロー。ユーザーからストーリーを渡されたとき、台本やSeedanceプロンプトの作成・修正を頼まれたとき、キャラのセリフ音声の生成を頼まれたとき、クリップの参考画像（キーフレーム）生成を頼まれたときに必ず使用する。
 ---
 
 # Seedance 動画制作ワークフロー
@@ -10,7 +10,7 @@ description: 窓際族物語のストーリー（あらすじ）からSeedance�
 1. このラン専用の出力ディレクトリを作成する
 2. **使用する全キャラクターシート・スケール参照画像をラン専用ディレクトリへ実ファイルとしてコピーする**
 3. 台本＋Seedanceプロンプト（英語）の作成（各クリップに開始状態と終了状態を明記する）
-4. VOICEVOX/Irodori-TTSによる全セリフの音声候補生成（等速＋1.5倍速の2テイク）→ユーザーが聴いて採用テイクを確定→最終ファイル作成（確認が取れるまで次の工程へ進まない）。この音声は**Seedanceに渡すボイスサンプル**であり、実際のセリフ音声はSeedanceが動画と一緒に生成する
+4. VOICEVOX/Irodori-TTS（規定の声がない役はGemini TTS）による全セリフの音声候補生成（等速＋1.5倍速の2テイク）→ユーザーが聴いて採用テイクを確定→最終ファイル作成（確認が取れるまで次の工程へ進まない）。この音声は**Seedanceに渡すボイスサンプル**であり、実際のセリフ音声はSeedanceが動画と一緒に生成する
 5. Codexによる各クリップのキーフレーム生成（**開始フレーム＋終了フレームの2枚**を作る）
 6. **生成した全キーフレームのキャラ同一性検証（必須ゲート）**: キャラクターシートと1項目ずつ照合し、identity FAILが1件でも残っている間はCapCutへ進まない
 7. Seedanceへの入力対応表と、各Motion prompt内の添付宣言を`script.md`に明記する
@@ -229,7 +229,7 @@ Seedanceはプロンプト内の日本語セリフ引用や添付音声につら
 音の指定がないと、生成モデルが環境音・BGMを勝手に選ぶ（場違いな音楽、不自然な無音、セリフに被る劇伴等）。公式MiniMax H3プロンプトガイド（h3-prompt-writing）の「音を2系統に分けて書く」形式を採用し、**全クリップのMotion promptの末尾に次の2つを必ず入れる**:
 
 - **`Soundscape:`（画面内の音）**: 環境音・動作音を1〜2文の英語で具体的に書く（例: "Soundscape: quiet office room tone, distant keyboard clatter, the soft clink of the glass mug being set down"）。セリフはここに再掲しない（セリフは本文の話者バインディングで指定済み）。
-- **`Music:`（劇伴＝画面外の音楽）**: 有無を必ず明示する。BGMは原則Seedanceに生成させず、必要ならCapCutで後載せするため、**既定は "Music: no background music"**。生成音に劇伴を含めたいクリップだけ、**楽器・テンポ・リズム・強弱で具体的に**書く（例: "Music: light ukulele and acoustic guitar, medium tempo, playful staccato rhythm, quiet under the dialogue"）。"happy vibes"のような抽象的なムード語だけの指定は禁止。
+- **`Music:`（劇伴＝画面外の音楽）**: 有無を必ず明示する。BGMは原則Seedanceに生成させず、必要ならCapCutで後載せするため、**既定は "Music: no background music"**。生成音に劇伴を含めたいクリップだけ、**楽器・テンポ・リズム・強弱で具体的に**書く（例: "Music: light ukulele and acoustic guitar, medium tempo, playful staccato rhythm, quiet under the dialogue"）。"happy vibes"のような抽象的なムード語だけの指定は禁止。後載せするBGMは`04_GAME_ASSETS/audio/bgm/`のライブラリ（Lyria 3.5で作った曲・同僚のSuno曲）から選び、無ければ`/audio-assets` 3章の手順で作る。後付けの効果音はLumina SFX（`/audio-assets` 4章）。生成音の`Soundscape:`に書いた音と後付けSEが二重にならないようにする。
 
 `validate_run_bundle.py`が各Motion prompt内の`Soundscape:`と`Music:`の記載を機械検証する。
 
@@ -298,25 +298,37 @@ Seedanceはプロンプト内の日本語セリフ引用や添付音声につら
 
 - キャラごとの使用エンジンと指定（Irodori-TTSの参照音声 / VOICEVOXの話者・スタイルID）は **`02_CHARACTERS/VOICE_CAST.md` が唯一の正**。この表にない声を勝手に割り当てない。
 - **本人の声サンプルがあるキャラ（そば屋・福ギュン・やめたろう・おかやまん・よーたん）と、声を作成したゆめみん（`Yumemin_voice.wav`）はIrodori-TTSのボイスクローン**で生成する。参照音声は`02_CHARACTERS/<キャラ>_voice.wav`（各キャラ設定ファイルの「声ファイル：」に記載）。事前学習は不要で、**合成のたびに参照音声を渡す**ゼロショット方式。
-- それ以外のキャラはVOICEVOXで生成する。感情差分スタイルはシーンに合わせてVOICE_CAST.mdの範囲で選んでよい。
+- VOICE_CAST.mdでVOICEVOXを指定したキャラ（たこさん・とーくん）はVOICEVOXで生成する。感情差分スタイルはシーンに合わせてVOICE_CAST.mdの範囲で選んでよい。
+- **VOICE_CAST.mdに配役が無い役（ゲスト・オリジナル登場人物・名前のあるモブ・日本語以外のセリフ）はGemini TTS**（`.claude/skills/audio-assets/gemini_tts.sh`。候補2〜3声の短いオーディションでユーザーが声を選ぶ。2026-12-01〜。詳細は`/audio-assets` 2章）。ステップ1「モブはサンプルなし可」の例外は、名前のない群衆の掛け声などに限る。
 - **ゆめみんは言葉を話す**（2026-10-14に「話さない」設定から変更）。他のキャラと同じく普通に話し、**話すときは鼻の下に小さな口が開いて声に合わせて動く**（シートに口は描かれていないが、話す場面での口パクは正しい。黙っているときは口を閉じて目立たせない）。声はVOICE_CAST.mdどおりIrodori-TTS（`Yumemin_voice.wav`）。
 
 ### 生成手順 — フェーズ1: 候補生成（等速＋1.5倍速）
 
-1クリップ内のセリフ1つ（1人の連続した発話）につき、まず**等速と1.5倍速の2候補**を生成する。候補ファイル名は`clipN_lineM_<char>_1.0x.wav` / `clipN_lineM_<char>_1.5x.wav`。エンジンに応じて同梱スクリプトを使い分ける:
+1クリップ内のセリフ1つ（1人の連続した発話）につき、まず**等速と1.5倍速の2候補**を生成する。**ボイスクローンのキャラはさらにVoxCPM2・Qwen3-TTSの候補も作る**（セリフによって合うエンジンが変わるため。2026-10-30〜、`VOICE_CAST.md`「3エンジンで候補を作る」）。候補ファイル名はボイスクローンのキャラが`clipN_lineM_<char>_irodori_1.0x.wav` / `_irodori_1.5x.wav` / `_voxcpm2.wav` / `_qwen3.wav`、VOICEVOXのキャラが`clipN_lineM_<char>_1.0x.wav` / `_1.5x.wav`。エンジンに応じて同梱スクリプトを使い分ける:
 
 ```
-# Irodori-TTSのキャラ（そば屋・福ギュン・やめたろう・おかやまん・よーたん）
-.claude/skills/seedance/irodori_speak.sh "セリフテキスト" 03_SCRIPTS/<NN>_<slug>/clipN_lineM_<char>.wav 02_CHARACTERS/<キャラ>_voice.wav [シード値] [話速倍率]
+# ボイスクローンのキャラ（そば屋・福ギュン・やめたろう・おかやまん・よーたん・ゆめみん・ナレーション）
+# Irodori-TTS（標準テイク＝等速候補）＋VoxCPM2＋Qwen3-TTSの候補を一度に作り、自動チェックする（そば屋のmonsterizeも込み）
+# Irodoriの1.5倍速候補は下の irodori_speak.sh で尺直指定して作る（下記「1.5倍速候補」）
+.claude/skills/seedance/tts_candidates.py --speeds std \
+  --line 03_SCRIPTS/<NN>_<slug>/clipN_lineM_<char> <キャラ> "セリフテキスト" [--line ...]
 
-# そば屋のみ: クローン生成後にモンスターボイス加工を必ずかける（in-place。VOICE_CAST.md参照）
-.claude/skills/seedance/sobaya_monsterize.sh 03_SCRIPTS/<NN>_<slug>/clipN_lineM_sobaya.wav
+# Irodori-TTSで1本だけ作り直すとき（別シード・尺直指定など）
+.claude/skills/seedance/irodori_speak.sh "セリフテキスト" 03_SCRIPTS/<NN>_<slug>/clipN_lineM_<char>_irodori_1.5x.wav 02_CHARACTERS/<キャラ>_voice.wav [シード値] [話速倍率] [尺秒数]
+
+# そば屋のみ: irodori_speak.shで作り直したときはモンスターボイス加工を必ずかける（in-place。VOICE_CAST.md参照）
+.claude/skills/seedance/sobaya_monsterize.sh 03_SCRIPTS/<NN>_<slug>/clipN_lineM_sobaya_irodori_1.5x.wav
 
 # VOICEVOXのキャラ
 .claude/skills/seedance/voicevox_speak.sh "セリフテキスト" 03_SCRIPTS/<NN>_<slug>/clipN_lineM_<char>.wav <スタイルID> [話速]
+
+# 規定の声がない役（ゲスト・オリジナル登場人物・名前のあるモブ）: Gemini TTS（先に gemini_setup.sh で導入確認）
+.claude/skills/audio-assets/gemini_tts.sh "セリフテキスト" 03_SCRIPTS/<NN>_<slug>/clipN_lineM_<char>.wav <Voice> ["style"]
 ```
 
-- **等速候補**: 既定シードで生成し、出力される実測長（トリム後）を控える。**Irodori-TTSは第5引数を省略した標準テイク**にする（2026-11-23〜。`VOICE_CAST.md`「Irodori-TTSの標準設定」の文字数別の生成尺倍率`0.85/0.70/0.50`・本文CFG 4.0で生成される）。ファイル名は`_1.0x.wav`のまま。
+- **VoxCPM2・Qwen3-TTSの候補**: 話速の指定はできず、自然な速さで1本ずつ作られる（Irodoriの等速より速めに出ることが多い）。シードはIrodoriと同じキャラ既定値。`tts_candidates.py`は全候補をWhisper（読みのCER）・CAM++（参照音声との話者類似度）・途中無音で自動チェックし、出力先の`tts_candidates.md`に一覧を書く。`FLAG`の付いた候補（読みNG?・声ズレ?・途中無音）は`--seed`を変えて作り直すか、フラグ付きであることを明示して提示する。エンジンが未設置なら`tts_engines_setup.sh`でセットアップする。
+- **Gemini TTSには話速の数値指定が無い**。1.5倍速候補はstyleに"speaking quickly, brisk"を足して作り、尺は`OK:`行の実測で確認する（後加工の早送りはしない）。モデル・声・styleをDialogue audio表に記録する（例: `Gemini TTS (gemini-3.8-flash-tts, voice Leda, style "softly")`）。
+- **等速候補**: 既定シードで生成し、出力される実測長（トリム後）を控える。**Irodori-TTSは第5引数を省略した標準テイク**にする（`tts_candidates.py --speeds std`の`_irodori_std.wav`がこれ）（2026-11-23〜。`VOICE_CAST.md`「Irodori-TTSの標準設定」の文字数別の生成尺倍率`0.85/0.70/0.50`・本文CFG 4.0で生成される）。ファイル名は`_1.0x.wav`のまま。
 - **1.5倍速候補**: Irodori-TTSは話速倍率（duration-scale）ではなく**第6引数の尺直指定**で作る（短文では尺予測の余りが大きく、倍率だと等速より長い間延びテイクになることがあるため）。標準テイクは生成尺倍率0.85（約1.18倍速）なので、指定値は **`(標準テイク実測長 − 0.3) ÷ 1.27 ＋ 0.3` 秒**（トリムが残す前後の無音約0.3秒は速度に関係なく一定なので、発話部分だけを換算する。例: 標準1.22秒 → 1.02秒）。**実発話9文字以下のセリフは標準テイクがすでに0.70/0.50で詰めてあるので、1.5倍速候補の代わりにサブシード（`VOICE_CAST.md`）の標準テイクを2本目の候補にする**（ファイル名は`_seed<N>.wav`）。VOICEVOXは第4引数の話速`1.5`で作る。
 - **語尾切れチェック**: 1.5倍速候補は末尾が自然に減衰して終わっているか確認する（波形末尾の音量がおおむね-40dBまで落ちて終わっているか。大きい音のまま終わっていたら語尾が切れているので、尺を+0.05〜0.1秒して再生成する）。
 - そば屋は両候補ともmonsterize加工まで済ませてから提示する（正典の声は加工後のため）。
@@ -333,15 +345,16 @@ Seedanceはプロンプト内の日本語セリフ引用や添付音声につら
 
 ### 生成手順 — フェーズ2: ユーザー確認（必須ゲート）
 
-- 全セリフの候補（等速＋1.5倍速）が揃ったら、候補wavを**ユーザーが聴ける形で提示し**（ファイル送付等）、セリフごとにどちらを採用するか確認する。提示時はセリフ・キャラ・速度・実測長の一覧を添える。
+- 全セリフの候補（等速＋1.5倍速、ボイスクローンのキャラはVoxCPM2・Qwen3-TTSも）が揃ったら、候補wavを**ユーザーが聴ける形で提示し**（ファイル送付等）、セリフごとにどれを採用するか確認する。提示時はセリフ・キャラ・エンジン・速度・実測長と自動チェック結果（`tts_candidates.md`）の一覧を添える。
+- 提示前にエージェント自身も候補を聴く（Gemini系は`read_file`で直接。Claude Code・Codex・Cursorは`.claude/skills/audio-assets/listen.sh`でGeminiに聴かせる。`gemini-api`が無い環境では省略してよい）。読み間違い・冒頭ノイズ・語尾切れのテイクは候補から外して作り直す。
 - 別の速度（1.2倍等）・別シードの要望が出たら、追加候補を生成して再提示する。
 - **採用テイクの確認が取れるまで、正式名の最終ファイル作成・キーフレーム生成（ステップ3）・CapCut入力表の完成（ステップ4）へ進んではいけない。**
 
 ### 生成手順 — フェーズ3: 確定（最終ファイルの用意）
 
 - 採用テイクを正式名 `clipN_lineM_<char>.wav` にコピーして最終ファイルとする。
-- Dialogue audio表には**採用テイクのパラメータ（model、seed、speedまたはseconds）と実測長**を記録する（例: `Irodori-TTS (Irodori-TTS-v4.1-Small, ref: Yametaro_voice.wav, seed 7, duration_scale 0.85, text_cfg 4.0)` / `Irodori-TTS (Irodori-TTS-v4.1-Small, ref: Yametaro_voice.wav, seed 7, seconds 0.91, text_cfg 4.0)`。model・duration_scale・text_cfgは`irodori_speak.sh`のOK行に出力される。モデルが変わるとシード再現ができないため必ず残す）。
-- 不採用の候補ファイル（`_1.0x.wav` / `_1.5x.wav` / `_seed<N>.wav`）はラン専用ディレクトリから削除する（CapCut入力表が参照しないファイルを成果物に残さない）。
+- Dialogue audio表には**採用テイクのエンジン・パラメータ（model、seed、speedまたはseconds）と実測長**を記録する（例: `Irodori-TTS (Irodori-TTS-v4.1-Small, ref: Yametaro_voice.wav, seed 7, duration_scale 0.85, text_cfg 4.0)` / `Irodori-TTS (Irodori-TTS-v4.1-Small, ref: Yametaro_voice.wav, seed 7, seconds 0.91, text_cfg 4.0)` / `VoxCPM2 (ref: Fukuchan_voice.wav, seed 42)` / `Qwen3-TTS-1.7B (ref: Okayaman_voice.wav, seed 42)`。`tts_candidates.md`のVoice列をそのまま使える。model・duration_scale・text_cfgは`irodori_speak.sh`のOK行に出力される。モデルが変わるとシード再現ができないため必ず残す）。
+- 不採用の候補ファイル（`_1.0x.wav` / `_1.5x.wav` / `_seed<N>.wav` / `_irodori_*.wav` / `_voxcpm2.wav` / `_qwen3.wav`）と`tts_candidates.md` / `.json`はラン専用ディレクトリから削除する（CapCut入力表が参照しないファイルを成果物に残さない）。
 
 ### script.mdへの記載（Dialogue audio表・必須）
 
@@ -360,9 +373,10 @@ Seedanceはプロンプト内の日本語セリフ引用や添付音声につら
 
 VOICEVOXの利用規約により、**VOICEVOXの声を1つでも使った動画には、動画内（画面内）に使用キャラクターのクレジット表記を必ず入れる**（概要欄だけで済ませない）。**ボイスサンプルとして使った場合も対象とする**（最終音声がSeedance生成でも、その声はVOICEVOX話者由来のため）。
 
-- `script.md`末尾に `## Credits` セクションを必ず書き、使用したVOICEVOX話者の一覧を記載する（例: `VOICEVOX:白上虎太郎 / VOICEVOX:ずんだもん`。話者名の対応は`VOICE_CAST.md`参照。Irodori-TTSのキャラはクレジット不要）。
+- `script.md`末尾に `## Credits` セクションを必ず書き、使用したVOICEVOX話者の一覧を記載する（例: `VOICEVOX:白上虎太郎 / VOICEVOX:ずんだもん`。話者名の対応は`VOICE_CAST.md`参照。Irodori-TTS・VoxCPM2・Qwen3-TTSのキャラはクレジット不要）。
 - 同セクションに、**CapCut編集時に動画内へクレジットを表示する指示**を明記する: 動画末尾のエンドカード、または最終クリップへのテキストオーバーレイとして、上記のクレジット文字列をそのまま表示する（例: `On-screen credit (add in CapCut as end-card/overlay text): VOICEVOX:白上虎太郎 / VOICEVOX:ずんだもん`）。
 - クレジットはSeedanceに画像・プロンプト経由で描画させない（文字が崩れるため）。**必ずCapCutのテキスト機能で載せる**。
+- 同じ`## Credits`に音楽の出所も書く: 同僚のSuno曲を使ったら「音楽: Suno」、Lyria 3.5の曲なら「音楽: Lyria 3.5 (Google)」（概要欄またはエンドカード）。Gemini TTSの声とLumina SFXの効果音はクレジット不要。
 
 ## 3. Codexによるキーフレーム生成（開始＋終了の2枚）
 

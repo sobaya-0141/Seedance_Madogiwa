@@ -10,9 +10,12 @@ const EnemyScript := preload("res://enemy.gd")
 const MusouFx := preload("res://musou_fx.gd")
 const SlamFx := preload("res://slam_fx.gd")
 const IisanBoss := preload("res://iisan_boss.gd")
-## 4番目は隠しステージ（屋上ヘリポートの隠しボス・いーさん）。タイトルでは選べず、ステージ3をクリアすると WARNING の後に始まる
-const STAGES := [preload("res://stage_factory.gd"), preload("res://stage_street.gd"), preload("res://stage_office.gd"), preload("res://stage_secret.gd")]
-const NORMAL_STAGES := 3
+## 最後（11番目）は隠しステージ（屋上ヘリポートの隠しボス・いーさん）。タイトルでは選べず、ステージ10をクリアすると WARNING の後に始まる
+const STAGES := [preload("res://stage_factory.gd"), preload("res://stage_street.gd"), preload("res://stage_office.gd"),
+	preload("res://stage_akasaka.gd"), preload("res://stage_yakatabune.gd"), preload("res://stage_bbq.gd"), preload("res://stage_lab.gd"),
+	preload("res://stage_tv.gd"), preload("res://stage_station.gd"), preload("res://stage_okayaman.gd"),
+	preload("res://stage_secret.gd")]
+const NORMAL_STAGES := 10   # 最後の1つ（stage_secret）は隠しステージ。ステージ10をクリアすると WARNING の後に出る
 const AddonScene := preload("res://models/mannequin_addon.glb")
 const BaseScene := preload("res://models/mannequin_base.glb")
 
@@ -55,6 +58,59 @@ const ENEMY_TYPES := {
 		"shirt": Color(0.4, 0.42, 0.48), "pants": Color(0.18, 0.19, 0.22), "glove": Color(0.95, 0.95, 0.95), "cap": Color(0.2, 0.21, 0.24), "badge": Color(1.0, 0.8, 0.25)},
 	"floor_chief": {"key": "floor_chief", "model": "hq_guard", "title": "警備課長", "hp": 1300.0, "speed": 3.5, "dmg": 78.0, "attack_anim": "Sword_Regular_A", "attack_speed": 0.6, "attack_hit": 0.5, "range": 2.2, "scale": 1.25, "armor": true, "baton": true, "tie": true,
 		"shirt": Color(0.3, 0.32, 0.37), "pants": Color(0.15, 0.16, 0.19), "glove": Color(0.95, 0.95, 0.95), "cap": Color(0.16, 0.17, 0.2), "badge": Color(1.0, 0.8, 0.25)},
+	# ---- ステージ4〜10（Tripo で作った新しい敵。隊長・ボスは雑魚のモデルを大きくしたもの）
+	# ステージ4: 赤坂 大逃走（やめ太郎の賞金を狙う賞金稼ぎ）
+	"hunter": {"key": "hunter", "model": "bounty_hunter", "hp": 60.0, "speed": 3.9, "dmg": 34.0, "attack_anim": "Punch_Jab", "attack_speed": 1.35, "attack_hit": 0.42, "range": 1.5,
+		"shirt": Color(0.72, 0.55, 0.36), "pants": Color(0.2, 0.25, 0.4), "glove": Color(0.45, 0.3, 0.18), "cap": Color(0.45, 0.3, 0.18), "badge": Color(0.85, 0.7, 0.3)},
+	"hunter_lead": {"key": "hunter_lead", "model": "bounty_hunter", "title": "賞金稼ぎの兄貴", "hp": 1000.0, "speed": 3.6, "dmg": 74.0, "attack_anim": "Melee_Hook", "attack_speed": 0.6, "attack_hit": 0.5, "range": 2.1, "scale": 1.25, "armor": true,
+		"shirt": Color(0.62, 0.45, 0.3), "pants": Color(0.18, 0.22, 0.36), "glove": Color(0.4, 0.26, 0.15), "cap": Color(0.4, 0.26, 0.15), "badge": Color(0.85, 0.7, 0.3)},
+	"hunter_boss": {"key": "hunter_boss", "model": "bounty_hunter", "title": "賞金稼ぎの親分", "hp": 4000.0, "speed": 3.8, "dmg": 100.0, "attack_anim": "Punch_Cross", "attack_speed": 1.05, "attack_hit": 0.45, "range": 2.4, "scale": 1.4, "armor": true,
+		"special": true, "special_cd": 4.2, "special_dmg": 100.0, "special_radius": 5.5,
+		"shirt": Color(0.55, 0.38, 0.25), "pants": Color(0.15, 0.18, 0.3), "glove": Color(0.35, 0.22, 0.12), "cap": Color(0.35, 0.22, 0.12), "badge": Color(1.0, 0.85, 0.3)},
+	# ステージ5: 隅田川 屋形船（水上警察）
+	"river_sergeant": {"key": "river_sergeant", "model": "police", "title": "水上警察 巡査部長", "hp": 1050.0, "speed": 3.5, "dmg": 74.0, "attack_anim": "Sword_Regular_A", "attack_speed": 0.6, "attack_hit": 0.5, "range": 2.2, "scale": 1.25, "armor": true, "baton": true, "tie": true,
+		"shirt": Color(0.1, 0.15, 0.32), "pants": Color(0.08, 0.1, 0.22), "glove": Color(0.95, 0.95, 0.95), "cap": Color(0.08, 0.11, 0.25), "badge": Color(1.0, 0.8, 0.25)},
+	"river_captain": {"key": "river_captain", "model": "river_captain", "title": "水上警察の船長", "hp": 4200.0, "speed": 3.7, "dmg": 100.0, "attack_anim": "Punch_Cross", "attack_speed": 1.05, "attack_hit": 0.45, "range": 2.4, "scale": 1.4, "armor": true,
+		"special": true, "special_cd": 4.2, "special_dmg": 100.0, "special_radius": 5.5,
+		"shirt": Color(0.12, 0.15, 0.3), "pants": Color(0.1, 0.12, 0.25), "glove": Color(0.95, 0.95, 0.95), "cap": Color(0.95, 0.95, 0.95), "badge": Color(1.0, 0.85, 0.3)},
+	# ステージ6: 河川敷BBQ（公園管理員）
+	"ranger": {"key": "ranger", "model": "park_ranger", "hp": 55.0, "speed": 3.6, "dmg": 32.0, "attack_anim": "Sword_Regular_A", "attack_speed": 0.85, "attack_hit": 0.5, "range": 1.8, "baton": true,
+		"shirt": Color(0.55, 0.6, 0.38), "pants": Color(0.6, 0.55, 0.4), "glove": Color(0.95, 0.95, 0.95), "cap": Color(0.55, 0.55, 0.38), "badge": Color(0.8, 0.95, 0.2)},
+	"ranger_lead": {"key": "ranger_lead", "model": "park_ranger", "title": "管理係長", "hp": 1100.0, "speed": 3.4, "dmg": 74.0, "attack_anim": "Melee_Hook", "attack_speed": 0.6, "attack_hit": 0.5, "range": 2.1, "scale": 1.25, "armor": true,
+		"shirt": Color(0.48, 0.53, 0.33), "pants": Color(0.55, 0.5, 0.36), "glove": Color(0.95, 0.95, 0.95), "cap": Color(0.48, 0.48, 0.33), "badge": Color(0.8, 0.95, 0.2)},
+	"ranger_boss": {"key": "ranger_boss", "model": "park_ranger", "title": "河川敷 管理所長", "hp": 4400.0, "speed": 3.7, "dmg": 102.0, "attack_anim": "Punch_Cross", "attack_speed": 1.05, "attack_hit": 0.45, "range": 2.4, "scale": 1.4, "armor": true,
+		"special": true, "special_cd": 4.0, "special_dmg": 102.0, "special_radius": 5.8,
+		"shirt": Color(0.42, 0.47, 0.3), "pants": Color(0.5, 0.45, 0.33), "glove": Color(0.95, 0.95, 0.95), "cap": Color(0.42, 0.42, 0.3), "badge": Color(1.0, 0.85, 0.3)},
+	# ステージ7: 博士の研究所（警備は本社警備員を借りる。ボスはメカそば屋）
+	"lab_chief": {"key": "lab_chief", "model": "hq_guard", "title": "研究所 警備主任", "hp": 1150.0, "speed": 3.5, "dmg": 76.0, "attack_anim": "Sword_Regular_A", "attack_speed": 0.6, "attack_hit": 0.5, "range": 2.2, "scale": 1.25, "armor": true, "baton": true, "tie": true,
+		"shirt": Color(0.85, 0.86, 0.88), "pants": Color(0.2, 0.21, 0.24), "glove": Color(0.95, 0.95, 0.95), "cap": Color(0.2, 0.21, 0.24), "badge": Color(0.3, 0.7, 1.0)},
+	"mecha_sobaya": {"key": "mecha_sobaya", "model": "mecha_sobaya", "title": "メカそば屋", "hp": 4800.0, "speed": 3.8, "dmg": 105.0, "attack_anim": "Punch_Cross", "attack_speed": 1.05, "attack_hit": 0.45, "range": 2.4, "scale": 1.45, "armor": true,
+		"special": true, "special_cd": 3.8, "special_dmg": 105.0, "special_radius": 6.0,
+		"shirt": Color(0.75, 0.77, 0.8), "pants": Color(0.35, 0.37, 0.4), "glove": Color(0.7, 0.72, 0.75), "cap": Color(0.75, 0.77, 0.8), "badge": Color(0.3, 0.6, 1.0)},
+	# ステージ8: テレビ局 生放送（番組AD）
+	"ad": {"key": "ad", "model": "tv_ad", "hp": 50.0, "speed": 4.0, "dmg": 30.0, "attack_anim": "Punch_Jab", "attack_speed": 1.45, "attack_hit": 0.42, "range": 1.5,
+		"shirt": Color(0.15, 0.15, 0.17), "pants": Color(0.12, 0.12, 0.14), "glove": Color(0.93, 0.8, 0.66), "cap": Color(0.3, 0.2, 0.12), "badge": Color(0.95, 0.95, 0.95)},
+	"ad_chief": {"key": "ad_chief", "model": "tv_ad", "title": "チーフAD", "hp": 1150.0, "speed": 3.7, "dmg": 74.0, "attack_anim": "Melee_Hook", "attack_speed": 0.65, "attack_hit": 0.5, "range": 2.1, "scale": 1.25, "armor": true,
+		"shirt": Color(0.2, 0.2, 0.22), "pants": Color(0.12, 0.12, 0.14), "glove": Color(0.93, 0.8, 0.66), "cap": Color(0.3, 0.2, 0.12), "badge": Color(0.95, 0.95, 0.95)},
+	"floor_director": {"key": "floor_director", "model": "tv_ad", "title": "フロアディレクター", "hp": 4600.0, "speed": 3.8, "dmg": 103.0, "attack_anim": "Punch_Cross", "attack_speed": 1.05, "attack_hit": 0.45, "range": 2.4, "scale": 1.4, "armor": true,
+		"special": true, "special_cd": 4.0, "special_dmg": 103.0, "special_radius": 5.8,
+		"shirt": Color(0.25, 0.25, 0.28), "pants": Color(0.12, 0.12, 0.14), "glove": Color(0.93, 0.8, 0.66), "cap": Color(0.3, 0.2, 0.12), "badge": Color(1.0, 0.85, 0.3)},
+	# ステージ9: 東京駅 社員旅行（鉄道警察隊）
+	"rail": {"key": "rail", "model": "railway_police", "hp": 70.0, "speed": 3.8, "dmg": 38.0, "attack_anim": "Sword_Regular_A", "attack_speed": 0.85, "attack_hit": 0.5, "range": 1.8, "baton": true, "tie": true,
+		"shirt": Color(0.13, 0.19, 0.38), "pants": Color(0.1, 0.13, 0.26), "glove": Color(0.95, 0.95, 0.95), "cap": Color(0.1, 0.14, 0.3), "badge": Color(0.9, 0.2, 0.2)},
+	"rail_lead": {"key": "rail_lead", "model": "railway_police", "title": "鉄道警察 班長", "hp": 1200.0, "speed": 3.6, "dmg": 76.0, "attack_anim": "Sword_Regular_A", "attack_speed": 0.6, "attack_hit": 0.5, "range": 2.2, "scale": 1.25, "armor": true, "baton": true, "tie": true,
+		"shirt": Color(0.1, 0.15, 0.32), "pants": Color(0.08, 0.1, 0.22), "glove": Color(0.95, 0.95, 0.95), "cap": Color(0.08, 0.11, 0.25), "badge": Color(0.9, 0.2, 0.2)},
+	"rail_chief": {"key": "rail_chief", "model": "railway_police", "title": "鉄道警察隊長", "hp": 4700.0, "speed": 3.8, "dmg": 104.0, "attack_anim": "Punch_Cross", "attack_speed": 1.05, "attack_hit": 0.45, "range": 2.4, "scale": 1.4, "armor": true, "tie": true,
+		"special": true, "special_cd": 3.9, "special_dmg": 104.0, "special_radius": 6.0,
+		"shirt": Color(0.1, 0.13, 0.28), "pants": Color(0.08, 0.1, 0.2), "glove": Color(0.95, 0.95, 0.95), "cap": Color(0.08, 0.1, 0.22), "badge": Color(1.0, 0.85, 0.3)},
+	# ステージ10: 窓際王の会議室（黒服のSP）
+	"sp": {"key": "sp", "model": "black_suit_sp", "hp": 75.0, "speed": 3.9, "dmg": 40.0, "attack_anim": "Punch_Jab", "attack_speed": 1.4, "attack_hit": 0.42, "range": 1.6, "tie": true,
+		"shirt": Color(0.08, 0.08, 0.09), "pants": Color(0.07, 0.07, 0.08), "glove": Color(0.1, 0.1, 0.1), "cap": Color(0.08, 0.08, 0.09), "badge": Color(0.85, 0.87, 0.9)},
+	"sp_lead": {"key": "sp_lead", "model": "black_suit_sp", "title": "SP班長", "hp": 1300.0, "speed": 3.7, "dmg": 80.0, "attack_anim": "Melee_Hook", "attack_speed": 0.6, "attack_hit": 0.5, "range": 2.1, "scale": 1.25, "armor": true, "tie": true,
+		"shirt": Color(0.08, 0.08, 0.09), "pants": Color(0.07, 0.07, 0.08), "glove": Color(0.1, 0.1, 0.1), "cap": Color(0.08, 0.08, 0.09), "badge": Color(0.85, 0.87, 0.9)},
+	"sp_chief": {"key": "sp_chief", "model": "black_suit_sp", "title": "SP隊長", "hp": 5200.0, "speed": 3.9, "dmg": 108.0, "attack_anim": "Punch_Cross", "attack_speed": 1.05, "attack_hit": 0.45, "range": 2.4, "scale": 1.45, "armor": true, "tie": true,
+		"special": true, "special_cd": 3.6, "special_dmg": 108.0, "special_radius": 6.2,
+		"shirt": Color(0.06, 0.06, 0.07), "pants": Color(0.05, 0.05, 0.06), "glove": Color(0.1, 0.1, 0.1), "cap": Color(0.06, 0.06, 0.07), "badge": Color(1.0, 0.85, 0.3)},
 	# 隠しボス: 土下座王いーさん（iisan_boss.gd）。土下座の技は iisan_boss.gd に書いてある
 	"iisan": {"key": "iisan", "model": "iisan_dogeza", "title": "土下座王 いーさん", "hp": 7000.0, "speed": 3.4, "dmg": 100.0, "attack_anim": "Punch_Cross", "attack_speed": 1.05, "attack_hit": 0.45, "range": 2.4, "scale": 1.45, "armor": true, "boss_script": true},
 	"security_head": {"key": "security_head", "model": "security_head", "title": "警備本部長", "hp": 3800.0, "speed": 3.8, "dmg": 100.0, "attack_anim": "Punch_Cross", "attack_speed": 1.05, "attack_hit": 0.45, "range": 2.4, "scale": 1.4, "armor": true, "tie": true,
@@ -71,6 +127,17 @@ const BYSTANDER_TYPES := {
 	"office_a": {"key": "office_a", "shirt": Color(0.93, 0.94, 0.96), "pants": Color(0.2, 0.22, 0.28), "glove": Color(0.93, 0.8, 0.66), "tie": true},
 	"office_b": {"key": "office_b", "shirt": Color(0.7, 0.8, 0.93), "pants": Color(0.25, 0.25, 0.3), "glove": Color(0.93, 0.8, 0.66), "tie": true},
 	"office_c": {"key": "office_c", "shirt": Color(0.92, 0.82, 0.84), "pants": Color(0.3, 0.27, 0.3), "glove": Color(0.93, 0.8, 0.66)},
+	# ステージ4〜10
+	"lab_coat": {"key": "lab_coat", "shirt": Color(0.96, 0.95, 0.9), "pants": Color(0.25, 0.27, 0.3), "glove": Color(0.93, 0.8, 0.66)},          # 博士チーム
+	"lab_vest": {"key": "lab_vest", "shirt": Color(0.2, 0.35, 0.25), "pants": Color(0.25, 0.25, 0.27), "glove": Color(0.93, 0.8, 0.66), "tie": true},   # 博士（深緑のベスト）
+	"tv_staff": {"key": "tv_staff", "shirt": Color(0.12, 0.12, 0.14), "pants": Color(0.15, 0.15, 0.17), "glove": Color(0.93, 0.8, 0.66)},        # カメラマン・音声
+	"idol_a": {"key": "idol_a", "shirt": Color(0.98, 0.6, 0.75), "pants": Color(0.98, 0.9, 0.95), "glove": Color(0.93, 0.8, 0.66)},             # クイズ番組の出演者
+	"idol_b": {"key": "idol_b", "shirt": Color(0.55, 0.75, 0.98), "pants": Color(0.95, 0.95, 0.98), "glove": Color(0.93, 0.8, 0.66)},
+	"comedian": {"key": "comedian", "shirt": Color(0.95, 0.75, 0.2), "pants": Color(0.2, 0.2, 0.25), "glove": Color(0.93, 0.8, 0.66), "tie": true},
+	"traveler_a": {"key": "traveler_a", "shirt": Color(0.85, 0.55, 0.35), "pants": Color(0.3, 0.32, 0.4), "glove": Color(0.93, 0.8, 0.66)},      # 旅行客・花火客
+	"traveler_b": {"key": "traveler_b", "shirt": Color(0.4, 0.6, 0.75), "pants": Color(0.6, 0.55, 0.45), "glove": Color(0.93, 0.8, 0.66)},
+	"yukata": {"key": "yukata", "shirt": Color(0.25, 0.3, 0.6), "pants": Color(0.25, 0.3, 0.6), "glove": Color(0.93, 0.8, 0.66)},                # 屋形船の客
+	"exec": {"key": "exec", "shirt": Color(0.15, 0.17, 0.22), "pants": Color(0.12, 0.13, 0.17), "glove": Color(0.93, 0.8, 0.66), "tie": true},    # 某社の役員
 }
 
 const KO_LINES := {50: "快適です！", 100: "メリットでもあります！", 150: "ビールが呼んでいます！", 200: "まだまだいけます！"}
@@ -556,7 +623,7 @@ func _update_warning() -> void:
 	warn_label.pivot_offset = warn_label.size * 0.5
 
 
-## ステージ3のクリア後: WARNING（警告音）を出してから、隠しステージの屋上でいーさんと対決する
+## ステージ10のクリア後: WARNING（警告音）を出してから、隠しステージの屋上でいーさんと対決する
 func _secret_sequence() -> void:
 	await get_tree().create_timer(2.6).timeout
 	if phase != Phase.WIN:
@@ -695,6 +762,7 @@ func _reset() -> void:
 	_clear_actors()
 	player.reset(Vector3(0.0, 0.0, stage.start_z - 4.0))
 	stage.close_all()
+	stage.reset_loose()
 	stage.light_goal(false)
 	zone = 0
 	zone_active = false
@@ -786,6 +854,12 @@ func _process(raw_delta: float) -> void:
 		if is_instance_valid(e) and e.is_inside_tree():
 			e.update(delta, player)
 	_separate_enemies()
+	if not stage.loose.is_empty():
+		var flyers: Array[Vector3] = []
+		for e in enemies:
+			if is_instance_valid(e) and e.state == EnemyScript.State.AIR:
+				flyers.append(e.position)
+		stage.update_loose(delta, player.position, flyers)
 	_update_pickups(delta)
 	stage.update(delta)
 	_update_camera(delta)
@@ -935,6 +1009,8 @@ func _alive_count() -> int:
 
 func _win() -> void:
 	phase = Phase.WIN
+	if auto_play:
+		print("RESULT WIN stage=%d frame=%d ko=%d" % [stage_index + 1, frame_count, ko_total])   # 動作確認用（--quit-after-end で終わる前に必ず出る）
 	grab_bar.visible = false
 	player.win()
 	_banner(stage.win_banner, 999.0)
@@ -950,6 +1026,8 @@ func _win() -> void:
 
 func _lose() -> void:
 	phase = Phase.LOSE
+	if auto_play:
+		print("RESULT LOSE stage=%d frame=%d ko=%d" % [stage_index + 1, frame_count, ko_total])
 	_banner("ひと休み…", 999.0)
 	_say("休憩もメリットでもあります！", 3.0)
 	_show_result("撤退（でもまた来ます）", Color(0.8, 0.85, 1.0))
@@ -1023,6 +1101,7 @@ func player_attack(origin: Vector3, fwd: Vector3, a: Dictionary) -> int:
 		shake = maxf(shake, 0.12 if a.launch == 0.0 else 0.3)
 		if a.launch > 0.0 and not a.get("musou", false):
 			_hitstop(0.06)
+	stage.knock_loose(origin, fwd, a.range, cone_cos if a.cone < 360.0 else -2.0, a.push, a.launch)
 	if a.get("wave", false):
 		_shockwave(Vector3(origin.x, 0.05, origin.z), a.range)
 	return hits
@@ -1395,7 +1474,7 @@ func _update_ui(delta: float) -> void:
 		if goal_open:
 			objective_label.text = stage.goal_objective
 		elif not zone_active:
-			objective_label.text = "シャッターが開いた！ 奥へ進め"
+			objective_label.text = stage.gate_open_text
 		else:
 			var boss_up: bool = captain_spawned and captain != null and is_instance_valid(captain) and captain.is_alive()
 			if boss_up:
@@ -1441,7 +1520,7 @@ func _parse_debug_args() -> void:
 		elif a.begins_with("--stage="):
 			stage_index = clampi(a.substr(8).to_int() - 1, 0, STAGES.size() - 1)
 		elif a == "--secret-test":
-			secret_test = true   # 撮影用: ステージ3を始めてすぐクリア扱いにし、WARNING と隠しボス戦を見る
+			secret_test = true   # 撮影用: ステージ10を始めてすぐクリア扱いにし、WARNING と隠しボス戦を見る
 		elif a == "--bot-charge":
 			bot_charge = true   # 撮影用: 自動プレイで強攻撃を多めに出す
 		elif a.begins_with("--musou-at="):
@@ -1471,7 +1550,7 @@ func _debug(delta: float) -> void:
 		for e in enemies:
 			if e.is_alive() and _alive_count() <= 2:
 				print("   alive enemy: %s state=%s hp=%d pos=%s targetable=%s tokens=%d" % [e.cfg.key, e.State.keys()[e.state], e.hp, e.position.snapped(Vector3.ONE * 0.1), e.is_targetable(), tokens.size()])
-		print("fps=%d frame=%d phase=%s zone=%d goal=%s ko=%d hp=%d musou=%d alive=%d combo=%d pos=%s" % [Engine.get_frames_per_second(), frame_count, Phase.keys()[phase], zone, goal_open, ko_total, player.hp, player.musou, _alive_count(), combo, player.position.snapped(Vector3.ONE * 0.1)])
+		print("fps=%d frame=%d phase=%s zone=%d goal=%s ko=%d hp=%d musou=%d alive=%d combo=%d pos=%s loose=%s" % [Engine.get_frames_per_second(), frame_count, Phase.keys()[phase], zone, goal_open, ko_total, player.hp, player.musou, _alive_count(), combo, player.position.snapped(Vector3.ONE * 0.1), stage.loose_status()])
 	if view_index >= 0:
 		ui_layer.visible = false
 	if frame_count in snap_frames:

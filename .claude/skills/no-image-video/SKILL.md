@@ -5,7 +5,7 @@ description: 窓際族物語の動画を、チャプター毎のキーフレー�
 
 # 画像なし動画制作ワークフロー（MiniMax H3 R2V・キーフレームなし）
 
-**実行主体はClaude Code・Cursor・Codexのいずれでもよい**（`.agents/skills/`と`.cursor/skills/`の両方にsymlinkしてある）。
+**実行主体はClaude Code・Cursor・Codex・Gemini（Gemini CLI / Antigravity）のいずれでもよい**（`.agents/skills/`と`.cursor/skills/`の両方にsymlinkしてある。エージェントごとの道具の読み替え＝「Readで開く」・音の聴き方は`CLAUDE.md`「実行エージェント差分」。Gemini系は`.agents/skills/`を読む）
 
 ユーザーから「**画像なしで動画を作って**」「キーフレームなしで」「シートだけで」と指示されたら、`/seedance`・`/local-video`ではなくこのスキルを使う。
 
@@ -99,12 +99,12 @@ detailed_description:
 | Irodori-TTSのキャラ（そば屋以外） | `02_CHARACTERS/<Name>_voice.wav`をそのままラン直下へ物理コピー |
 | そば屋 | `Sobaya_voice.wav`のコピーに`sobaya_monsterize.sh`をかけた`Sobaya_voice_monster.wav`（正典の声はモンスター加工後のため。加工済みサンプルでH3がモンスター声を再現できるかは未検証 — 最初に使うランで耳で確認し、結果をここに追記する） |
 | VOICEVOXのキャラ（たこさん・とーくん） | `VOICE_CAST.md`の話者設定で3〜8秒の任意の発話を1本作り、`<Name>_voice.wav`としてラン直下へ置く（VOICEVOXクレジットは従来どおり必要） |
-| モブ・ナレーション | `Narrator_voice.wav`。複数のモブが話す場合も同じサンプルでよいが、`subject_definitions`で年齢・性別・話し方を書き分ける |
-| 声サンプルが未登録のキャラ | ユーザーに方式（本人の録音／Irodori-TTSのキャプション指定・参照音声なし／VOICEVOX）を確認して1本作り、ユーザーが採用したら`02_CHARACTERS/<Name>_voice.wav`へ登録し、`VOICE_CAST.md`とキャラ設定mdの「声ファイル：」行を更新する |
+| モブ・ナレーション | `Narrator_voice.wav`。複数のモブが話す場合も同じサンプルでよいが、`subject_definitions`で年齢・性別・話し方を書き分ける。名前があり複数回話すモブ・ゲストで声を分けたいときはGemini TTSで3〜8秒のサンプルを作り、ラン直下に`<Name>_voice.wav`として置く（`/audio-assets` 2章） |
+| 声サンプルが未登録のキャラ | ユーザーに方式（本人の録音／**Gemini TTS＝規定の声がない役の標準・`/audio-assets` 2章**／Irodori-TTSのキャプション指定・参照音声なし／VOICEVOX）を確認して3〜8秒を1本作り、ユーザーが採用したら`02_CHARACTERS/<Name>_voice.wav`へ登録し、`VOICE_CAST.md`とキャラ設定mdの「声ファイル：」行を更新する |
 
 - サンプルは**2.0〜15.0秒**（H3の入力制限。短ければ末尾を無音で2.0秒に延ばす）。サンプルの文言は使わないことを`retention_analysis`に必ず書く（上の例の`without copying the original signal or its words`）。
 - `## Dialogue audio`表は「章・話者・セリフ原文・声サンプル・読み上げ目安秒」を書く（wavの実測長の列は不要）。
-- 回収後の声の確認は**耳で**行う（`check_voice.py`は添付wavがそのまま鳴っているかを測るもので、この方式では使えない）。見るのは「話者ごとに声が別人か・サンプルの声に似ているか」「セリフが一字一句どおりか（言い間違い・追加の台詞が無いか）」「喋っている人の口だけが動くか」。崩れた章は、まずプロンプトを直して作り直し、それでも直らなければその章だけセリフwav方式に切り替える。
+- 回収後の声の確認は**耳で**行う（Gemini系のエージェントは`read_file`で章のmp4を直接聴く。Claude Code・Codex・Cursorは`.claude/skills/audio-assets/listen.sh out/chN.mp4 --ref <Name>_voice.wav --lines <期待セリフ>`でGeminiに聴かせるか、ユーザーに聴いてもらう。Whisper等の文字起こしモデルは挟まない。`check_voice.py`は添付wavがそのまま鳴っているかを測るもので、この方式では使えない）。見るのは「話者ごとに声が別人か・サンプルの声に似ているか」「セリフが一字一句どおりか（言い間違い・追加の台詞が無いか）」「喋っている人の口だけが動くか」。崩れた章は、まずプロンプトを直して作り直し、それでも直らなければその章だけセリフwav方式に切り替える。
 - **Wan 3.0（`/wan3-video`）で同じ方式が使えるかは未検証**。Wanで回すときは、検証するまでセリフwav方式で音声を用意する。
 
 **モブを大勢映す章**: 主役のモブは1人1枚のシート。背景の群衆は、ユーザーが群衆シート（15人を並べた1枚など）を出してくれたら`Mob_crowd_*_sheet.png`として**群衆が映る章だけ**に渡す（服装・年齢層の参考。`retention_analysis`は`weak_reference`）。群衆シートに主役が含まれる場合は「群衆の中に同じ人物が2人目として出ない」と本文に書く。群衆シートが無いときは「顔の判別できない遠景の群衆」の文章指定でよい（ユーザー承認済みの例外として`chapter_plan.md`に記録）。群衆シートの1コマを切り出して2倍にしたものを主役シートに使ってよい（37の父・娘・カップル。解像度が低いので顔の再現は甘くなる — 主役だけ高解像度シートを貰えると最善）。
@@ -204,7 +204,7 @@ detailed_description:
 - **Motion prompt**: 添付宣言で`<Picture N> = Loc_<slug>_sheet.png`を再宣言し、`PRESERVE:`を書く。シートに文字（看板・張り紙等）があっても画面内テキスト禁止は例外にしない。
 - **確認**: `chapter_plan.md`末尾の「場所シート」欄に`- Loc_<slug>_sheet.png — <説明> — Loc: DRAFT`を書き、画像をReadで開いて`PRESERVE:`列を書き起こしたうえでユーザーに見せ、承認後に`Loc: APPROVED`にする（検証スクリプトがこの行を見る）。
 
-- **モブの声**: `02_CHARACTERS/VOICE_CAST.md`の「ナレーション（窓際メンバー以外の発話全般）」行＝`Narrator_voice.wav`を声サンプルとして渡すのが既定（「声サンプル方式」）。VOICEVOX話者を使う場合はユーザーに確認し、クレジット義務（seedanceステップ2）に従う。セリフwav方式のときは、モブのセリフも必ずローカルで生成して添付する（seedanceの「モブはサンプルなし可」の例外は使えない）。
+- **モブの声**: `02_CHARACTERS/VOICE_CAST.md`の「ナレーション（窓際メンバー以外の発話全般）」行＝`Narrator_voice.wav`を声サンプルとして渡すのが既定（「声サンプル方式」）。名前のあるモブ・ゲストはGemini TTSで専用サンプルを作ってよい（VOICE_CAST.md「規定の声がない役」）。VOICEVOX話者を使う場合はユーザーに確認し、クレジット義務（seedanceステップ2）に従う。セリフwav方式のときは、モブのセリフも必ずローカルで生成して添付する（seedanceの「モブはサンプルなし可」の例外は使えない）。
 
 ## 4. 声サンプル（既定）
 
@@ -366,7 +366,7 @@ python3 .claude/skills/local-video/build_h3_workflow.py --mode r2v \
 
 ## 8. 結合
 
-**映画品質モードでは`finish_cinematic.py`で結合・仕上げする**（テイク選択`--takes`、LoRA A/Bの成果物は`--src out_v11 --suf __v11`、Wan 3.0の成果物は`--mode wan --src out_wan3`）。結合後は長さとコンタクトシートを確認し、セリフ章は`check_voice.py`で声の再現度を見る（0.9未満は必ず聴く）。書き出しは1本約1GB（90秒・グレイン入り）になるので、共有用には別途圧縮する。互換モードは以下:
+**映画品質モードでは`finish_cinematic.py`で結合・仕上げする**（テイク選択`--takes`、LoRA A/Bの成果物は`--src out_v11 --suf __v11`、Wan 3.0の成果物は`--mode wan --src out_wan3`）。結合後は長さとコンタクトシートを確認し、セリフwav方式の章は`check_voice.py`で声の再現度を見る（0.9未満は必ず聴く）。声サンプル方式の章は`check_voice.py`が使えないので全章を聴く（聴き方は「声サンプル方式」の節）。`--music`には`04_GAME_ASSETS/audio/bgm/`のライブラリの曲を渡せる（`/audio-assets` 3章）。書き出しは1本約1GB（90秒・グレイン入り）になるので、共有用には別途圧縮する。互換モードは以下:
 
 `/local-video`ステップ8と同一（既定は埋め込み音声をそのまま使い、ffmpeg concat。VOICEVOX使用時はdrawtextでクレジット焼き込み）。つなぎ目はCUTなので絵飛びのチェックは「場所・時間帯・キャラの衣装が章間で変わっていないか」に絞る。
 
