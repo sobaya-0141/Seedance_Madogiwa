@@ -5,11 +5,12 @@
 毎回3エンジンの候補を作り、ユーザーが聴いて採用テイクを選ぶ（2026-10-30〜。VOICE_CAST.md参照）。
 
 使い方:
-  tts_candidates.py --line <出力ベース> <キャラ> "<セリフ>" [--line ...] [--speeds 1.2] [--seed N] [--engines irodori,voxcpm2,qwen3]
+  tts_candidates.py --line <出力ベース> <キャラ> "<セリフ>" [--line ...] [--speeds std,1.5] [--seed N] [--engines irodori,voxcpm2,qwen3]
   tts_candidates.py --jobs lines.tsv ...      # 1行1セリフ: 出力ベース<TAB>キャラ<TAB>セリフ
 
   出力ベースは拡張子なし（例: 03_SCRIPTS/44_xxx/clip1_line1_sobaya）。次の候補ができる:
-    <ベース>_irodori_<話速>x.wav … Irodori-TTS v4-Large（irodori_speak.sh。--speeds の倍率ごとに1本）
+    <ベース>_irodori_std.wav     … Irodori-TTS v4.1-Small の標準テイク（irodori_speak.sh の話速省略＝VOICE_CAST.mdの標準設定）
+    <ベース>_irodori_<話速>x.wav … --speeds に倍率を書いたときの追加テイク（倍率ごとに1本）
     <ベース>_voxcpm2.wav         … VoxCPM2（話速指定なし・自然な速さ）
     <ベース>_qwen3.wav           … Qwen3-TTS 1.7B（話速指定なし・自然な速さ）
   キャラは 02_CHARACTERS/voice_refs.json のキー（Sobaya / Fukuchan / Yametaro / Yotan / Okayaman / Yumemin / Narrator。
@@ -80,7 +81,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--line", nargs=3, action="append", metavar=("OUT_BASE", "CHAR", "TEXT"), default=[])
     ap.add_argument("--jobs", help="TSV: 出力ベース<TAB>キャラ<TAB>セリフ")
-    ap.add_argument("--speeds", default="1.2", help="Irodoriの話速倍率（カンマ区切りで複数可。既定1.2）")
+    ap.add_argument("--speeds", default="std", help="Irodoriの話速倍率（カンマ区切りで複数可。stdは話速を省略した標準テイク。既定std）")
     ap.add_argument("--seed", type=int, help="全エンジン共通のシード（省略時はvoice_refs.jsonのキャラ既定値）")
     ap.add_argument("--engines", default="irodori,voxcpm2,qwen3")
     ap.add_argument("--no-check", action="store_true", help="自動チェック（Whisper・話者類似度）を省略する")
@@ -119,13 +120,14 @@ def main():
     if "irodori" in engines:
         for j in jobs:
             for sp in [s.strip() for s in a.speeds.split(",") if s.strip()]:
-                out = f"{j['base']}_irodori_{sp}x.wav"
-                p = subprocess.run([str(HERE / "irodori_speak.sh"), j["text"], out, j["ref_wav"], str(j["seed"]), sp],
+                std = sp == "std"  # 話速を渡さない＝irodori_speak.sh の標準設定（文字数別の生成尺倍率）
+                out = f"{j['base']}_irodori_{'std' if std else sp + 'x'}.wav"
+                p = subprocess.run([str(HERE / "irodori_speak.sh"), j["text"], out, j["ref_wav"], str(j["seed"])] + ([] if std else [sp]),
                                    stdout=subprocess.PIPE, stderr=sys.stderr, text=True)
                 if p.returncode == 0:
                     m = re.search(r"model=([^,]+)", p.stdout)
                     cands.append(dict(path=out, engine="irodori", job=j,
-                                      params=f"Irodori-TTS ({m.group(1) if m else '?'}, seed {j['seed']}, speed {sp}x)"))
+                                      params=f"Irodori-TTS ({m.group(1) if m else '?'}, seed {j['seed']}, {'standard' if std else f'speed {sp}x'})"))
                 else:
                     log(f"WARN: Irodori-TTSの生成に失敗しました: {out}")
     for engine, script, label in (("voxcpm2", "voxcpm2_worker.py", "VoxCPM2"), ("qwen3", "qwen3_worker.py", "Qwen3-TTS-1.7B")):
