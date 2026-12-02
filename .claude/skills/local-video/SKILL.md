@@ -5,7 +5,7 @@ description: 窓際族物語の動画をクラウドを使わずフルローカ�
 
 # ローカル動画制作ワークフロー（MiniMax H3）
 
-**実行主体はClaude Code・Cursor・Codexのいずれでもよい**（Codex CLI向けの`.agents/skills/`とCursor向けの`.cursor/skills/`の両方にsymlinkしてある）。
+**実行主体はClaude Code・Cursor・Codex・Gemini（Gemini CLI / Antigravity）のいずれでもよい**（Codex CLI・Gemini CLI・Antigravity向けの`.agents/skills/`とCursor向けの`.cursor/skills/`の両方にsymlinkしてある。エージェントごとの道具の読み替え＝「Readで開く」・音の聴き方は`CLAUDE.md`「実行エージェント差分」。Gemini系は`.agents/skills/`を読む）
 
 ユーザーから「**ローカルで動画作成して**」と指示されたら、`/seedance`（CapCut/クラウド生成）ではなくこのスキルを使う。台本・音声・キーフレームの考え方は`/seedance`と同じ構造で、動画生成だけをクラウドのSeedance（CapCut）から**ローカルのMiniMax H3（ComfyUI）**に置き換えたものである。
 
@@ -27,7 +27,7 @@ description: 窓際族物語の動画をクラウドを使わずフルローカ�
 
 - **ステップ0（出力ディレクトリ・参照同梱）**: ラン専用ディレクトリ`03_SCRIPTS/<NN>_<slug>/`の命名、キャラクターシート等を物理ファイルとして同梱、basename参照、正典非改変 — すべて同一。
 - **ステップ1（台本作成）**: Story Formula・禁止事項、Prop state ledger、物理整合性ルール、Scene ledger（場所・時間帯の通し台帳）と場面転換の整合性ルール（昼夜ジャンプ防止）、カメラワーク設計ルール（`## Camera plan`＝全チャプターのショットリスト・単調防止・クリップ内ムーブのキーフレーム焼き込みと振幅上限・CUTの作法）、Fixture layout（機構小物）、画風固定ルール（`## Style block`・全プロンプトへの逐語埋め込み）、キャラクター人数の固定（増殖防止）、話者分離（1生成単位1話者）、リップシンク精度（尺≒発話長＋約1秒）、言語ルール（script.mdは英語、セリフのみ日本語）、話者バインディング — すべて同一。「クリップ」を本スキルでは「チャプター」と読み替える。
-- **ステップ2（セリフ音声）**: 配役の正典は`02_CHARACTERS/VOICE_CAST.md`。Irodori-TTSボイスクローン（そば屋・福ギュン・やめたろう・おかやまん・よーたん）とVOICEVOX、そば屋のモンスターボイス加工、無音トリム、Dialogue audio表、VOICEVOXクレジット義務 — すべて同一。**スクリプトもseedance同梱のものをそのまま使う**（`irodori_speak.sh` / `voicevox_speak.sh` / `sobaya_monsterize.sh`）。
+- **ステップ2（セリフ音声）**: 配役の正典は`02_CHARACTERS/VOICE_CAST.md`。Irodori-TTSボイスクローン（そば屋・福ギュン・やめたろう・おかやまん・よーたん）とVOICEVOX、そば屋のモンスターボイス加工、無音トリム、Dialogue audio表、VOICEVOXクレジット義務 — すべて同一。ボイスクローンのキャラはIrodori-TTS・VoxCPM2・Qwen3-TTSの3エンジンで候補を作って選ぶ（`tts_candidates.py`）のも同一。**スクリプトもseedance同梱のものをそのまま使う**（`tts_candidates.py` / `irodori_speak.sh` / `voicevox_speak.sh` / `sobaya_monsterize.sh`）。
 
 キーフレーム生成の技法（draw-things-cli固有）は本ファイルのステップ5に完結して書いてある（seedance側がCodex生成のままのバージョンでも本スキル単独で動くようにするため）。
 
@@ -300,6 +300,7 @@ ffmpeg -y -i ch3_line1_fukuchan.wav -af "apad=whole_dur=2.0" ch3_line1_fukuchan_
 
 - Dialogue audio表のDurationにはパディング後の値を書き、元の実発話長も併記する（例: `2.0s (padded from 1.6s)`）。チャプター尺の見積もりは実発話長ベースでよい。
 - ファイル名は`chN_lineM_<char>.wav`（seedanceの`clipN_...`のNをチャプター番号に読み替え）。
+- 規定の声がない役（ゲスト・オリジナル登場人物・名前のあるモブ）はGemini TTS（seedanceステップ2の配役・`.claude/skills/audio-assets/gemini_tts.sh`）。
 
 ## 5. キーフレーム一括生成（draw-things-cli）
 
@@ -499,7 +500,8 @@ ffmpeg -y -f concat -safe 0 -i concat.txt -c copy final_draft.mp4
 ffmpeg -y -i final_draft.mp4 -vf "drawtext=fontfile='/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc':text='VOICEVOX\:白上虎太郎 / VOICEVOX\:ずんだもん':fontsize=28:fontcolor=white:borderw=2:bordercolor=black:x=w-tw-24:y=h-th-24:enable='gte(t,<末尾クリップ開始秒>)'" -c:a copy final.mp4
 ```
 
-4. 結合後の`final.mp4`を通しで確認する（つなぎ目の絵飛び、音声のズレ・二重、尺）。成果物はラン専用ディレクトリに置く。
+4. 結合後の`final.mp4`を通しで確認する（つなぎ目の絵飛び、音声のズレ・二重、尺）。音（声の別人化・セリフの言い間違い・二重声）は`CLAUDE.md`「実行エージェント差分」の方法で聴く: Gemini系は`read_file`で直接、Claude Code・Codex・Cursorは`.claude/skills/audio-assets/listen.sh final.mp4 --lines <セリフ一覧>`でGeminiに聴かせるかユーザーに聴いてもらう（Whisper等は入れない）。成果物はラン専用ディレクトリに置く。
+5. **BGMを後載せする場合**（任意）: `04_GAME_ASSETS/audio/bgm/`のライブラリから選び、セリフの下に小さく載せる（`/audio-assets` 3章のffmpeg例。劇伴は-18〜-22dB程度、末尾でフェードアウト）。使った曲は`## Credits`に書く。
 
 ## 9. 同梱物の最終検証（必須・完了報告の直前）
 

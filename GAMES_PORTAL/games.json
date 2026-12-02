@@ -9,7 +9,7 @@
       "buildScript": "build:pages",
       "distDir": "dist-pages",
       "outputDir": "games/office-crash",
-      "image": "games/office-crash/og-voxel.png",
+      "image": "games/office-crash/og.png",
       "accent": "orange",
       "controls": "PC・スマホ対応"
     },
@@ -64,6 +64,36 @@
       "image": "games/gyun-gyun-quest/og.svg",
       "accent": "blue",
       "controls": "PC・スマホ対応"
+    },
+    {
+      "id": "sobaya-musou",
+      "title": "そば屋無双",
+      "subtitle": "ビール工場強奪作戦（体験版）",
+      "description": "押し寄せる警備員と警察官をジョッキでなぎ倒せ。ビール工場から本社の立ち飲み処、赤坂・屋形船・河川敷BBQ・研究所・テレビ局・東京駅を経て、窓際王の会議室まで全10ステージ。4段コンボ・ジョッキの叩きつけ・必殺技の3Dアクション。クリアすると……。",
+      "engine": "godot",
+      "sourceDir": "12_SOBAYA_MUSOU_GODOT",
+      "exportPreset": "Web",
+      "distDir": "build/web",
+      "extraDir": "web_assets",
+      "outputDir": "games/sobaya-musou",
+      "image": "games/sobaya-musou/og.png",
+      "accent": "orange",
+      "controls": "PC（キーボード・ゲームパッド）"
+    },
+    {
+      "id": "sobaya-musou-2d",
+      "title": "そば屋無双 2D",
+      "subtitle": "ビール工場強奪作戦",
+      "description": "手描きアニメのそば屋が、押し寄せる警備員をビールジョッキでなぎ倒す横スクロールのベルトアクション。4段コンボ・チャージ・無双乱舞で工場・麻布十番・本社ビルの3ステージを突破せよ。",
+      "engine": "korge",
+      "sourceDir": "17_SOBAYA_MUSOU_2D_KORGE",
+      "jsName": "sobaya-musou2d",
+      "distDir": "build/dist/js/productionExecutable",
+      "extraDir": "web_assets",
+      "outputDir": "games/sobaya-musou-2d",
+      "image": "games/sobaya-musou-2d/og.png",
+      "accent": "orange",
+      "controls": "PC・スマホ対応（キーボード・ゲームパッド・タッチ）"
     }
   ]
 }
