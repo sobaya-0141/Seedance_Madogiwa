@@ -91,8 +91,8 @@ Arrangement: <主楽器・副楽器>, <ベース・ドラムのノリ>, <セク�
 python3 .claude/skills/music3-song/colab_run.py 03_SCRIPTS/<run>
 ```
 
-- **Bashツールの`run_in_background`で実行し**、`03_SCRIPTS/<run>/music3/colab_run.log`をMonitor（`tail -n +1 -F`）で見る。L4の確保（1分おき・10回まで）→ アップロード → 起動 → 毎分のkeepalive（無いと約13分でVMが回収される）→ 届いたwavから`03_SCRIPTS/<run>/out/`へ回収 → 終了したらセッションを止める、まで自動
-- 10回断られたら（`NO_GPU`）ユーザーに伝え、待つかVast.aiに切り替えるかを決めてもらう
+- **Bashツールの`run_in_background`で実行し**、`03_SCRIPTS/<run>/music3/colab_run.log`をMonitor（`tail -n +1 -F`）で見る。L4の確保（最初の10回は1分おき、そのあとは2分おきで取れるまで）→ アップロード → 起動 → 毎分のkeepalive（無いと約13分でVMが回収される）→ 届いたwavから`03_SCRIPTS/<run>/out/`へ回収 → 終了したらセッションを止める、まで自動
+- 10回断られると（`NO_GPU_YET`）2分おきに切り替わる。そのことをユーザーに一言伝え、Vast.aiへの切り替えも選べると添える（間隔は`--retry-sec`・`--retry-tries`・`--retry-sec-after`、待つ上限は`--max-wait-min`で変えられる。既定は上限なしで、やめるときはタスクを止める）
 - 途中で落ちたら同じコマンドで再実行する（動いているセッションには付け直し、回収済みのwavは手元に残る）
 
 ### 実績（2026-12-04・ラン67・Colab L4 1台）

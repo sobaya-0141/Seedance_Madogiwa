@@ -23,6 +23,12 @@ ap = argparse.ArgumentParser()
 ap.add_argument("run_dir")
 ap.add_argument("--session", default=None)
 ap.add_argument("--gpu", default="L4")
+# GPU allocation retries (user 2026-12-04): every 60 s for the first 10 tries (~10 min), then every 120 s
+# until a GPU is granted. --max-wait-min caps the total wait (0 = no cap; stop the task to give up).
+ap.add_argument("--retry-sec", type=int, default=60)
+ap.add_argument("--retry-tries", type=int, default=10)
+ap.add_argument("--retry-sec-after", type=int, default=120)
+ap.add_argument("--max-wait-min", type=float, default=0)
 a = ap.parse_args()
 RUN = Path(a.run_dir).resolve()
 WORK = RUN / "music3"
@@ -76,16 +82,23 @@ def main():
     if f"[{S}]" in colab("status", timeout=90)[1]:
         log(f"reattaching to running {S}")
     else:
-        for i in range(10):
+        t_wait, i = time.time(), 0
+        while True:
             rc, out = colab("new", "-s", S, "--gpu", a.gpu, timeout=600)
             if rc == 0:
+                log(f"got {a.gpu} after {i + 1} tries ({(time.time() - t_wait) / 60:.0f} min)")
                 break
+            i += 1
+            waited = (time.time() - t_wait) / 60
+            if a.max_wait_min and waited >= a.max_wait_min:
+                log(f"NO_GPU: could not get an {a.gpu} in {waited:.0f} min ({i} tries); try Vast.ai (SKILL.md)")
+                return
+            sec = a.retry_sec if i < a.retry_tries else a.retry_sec_after
+            if i == a.retry_tries:
+                log(f"NO_GPU_YET: {i} refusals in {waited:.0f} min; slowing to one try every {sec}s")
             last = out.strip().splitlines()[-1][:120] if out.strip() else rc
-            log(f"new refused ({last}); retry in 60s ({i + 1}/10)")
-            time.sleep(60)
-        else:
-            log(f"NO_GPU: could not get an {a.gpu} after 10 tries (try Vast.ai: see SKILL.md)")
-            return
+            log(f"new refused ({last}); retry in {sec}s (try {i})")
+            time.sleep(sec)
         for src, rem in [(HERE / "music3_gen.py", "/content/music3_gen.py"), (JOBS, "/content/music3_jobs.json")]:
             rc, out = colab("upload", "-s", S, str(src), rem, timeout=300)
             if rc != 0:
