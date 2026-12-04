@@ -1,0 +1,19 @@
+{
+  "duration": 60.0,
+  "lyrics": {
+    "A": "[Intro]\n\n[Verse]\n赤坂の空に 東京タワー\n窓の端っこ 段ボールの城\nアーロンチュアに 腰かけて\n今日も始まる 自由ないちにち\n\n[Pre-Chorus]\n追いやられたら ベランダへ\nその次 屋台で 店開き\n\n[Chorus]\n窓際族だ！ 乾杯だ！\nそば屋 たこさん 福ギュン やめたろう\n窓際王おかやまんも 大変驚く\nそれでも笑って ビール片手に\n窓際族だ！ いざ乾杯！\n\n[Outro]",
+    "B": "[Intro]\n\n[Verse]\nあかさかの空に とうきょうタワー\nまどの はしっこ だんボールのしろ\nアーロンチュアに こしかけて\nきょうも はじまる じゆうな いちにち\n\n[Pre-Chorus]\nおいやられたら ベランダへ\nそのつぎ やたいで みせびらき\n\n[Chorus]\nまどぎわぞくだ！ かんぱいだ！\nそばや たこさん ふくギュン やめたろう\nまどぎわおう おかやまんも たいへん おどろく\nそれでも わらって ビール かたてに\nまどぎわぞくだ！ いざ かんぱい！\n\n[Outro]"
+  },
+  "prompts": {
+    "1": "Global: Japanese anime opening-style pop rock (J-rock), 152 BPM, D major, bright, energetic and comedic, feel-good office party anthem, building from a punchy verse into a huge celebratory chorus, clean modern band production.\nVocals: lead male vocalist in his 30s, bright and slightly raspy tenor, enthusiastic and playful delivery, sung in Japanese; in the chorus a large group of male and female voices shouts and sings along like a gang chorus, with \"kanpai\" party shouts.\nArrangement: overdriven electric guitars with a catchy guitar riff intro, driving bass, energetic rock drums with crash cymbals, bright synth brass stabs in the chorus, handclaps, short guitar flourish to end.",
+    "2": "Upbeat Japanese anime opening-style rock song, 152 BPM, D major, male lead vocal sung in Japanese with a big gang chorus, electric guitars, driving drums, handclaps, cheerful and comedic."
+  },
+  "jobs": [
+    {"id": "01_A_p1_s7", "lyrics": "A", "prompt": "1", "seed": 7},
+    {"id": "02_B_p1_s7", "lyrics": "B", "prompt": "1", "seed": 7},
+    {"id": "03_A_p2_s7", "lyrics": "A", "prompt": "2", "seed": 7},
+    {"id": "04_B_p2_s7", "lyrics": "B", "prompt": "2", "seed": 7},
+    {"id": "05_A_p1_s42", "lyrics": "A", "prompt": "1", "seed": 42},
+    {"id": "06_B_p1_s42", "lyrics": "B", "prompt": "1", "seed": 42}
+  ]
+}
