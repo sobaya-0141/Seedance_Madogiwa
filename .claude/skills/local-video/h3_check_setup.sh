@@ -153,12 +153,12 @@ if [ -d "$HOME/irodori_tts" ]; then
     ok "~/irodori_tts（上流の更新確認はスキップ）"
   fi
 else
-  missing "~/irodori_tts（v5以降用。導入: .claude/skills/seedance/irodori_setup.sh）"
+  missing "~/irodori_tts（標準のv5-Small用。導入: .claude/skills/seedance/irodori_setup.sh）"
 fi
 if [ -f "$HOME/irodori_tts_v4/infer.py" ]; then
-  ok "~/irodori_tts_v4（v4.1-Small / v4-Large用・タグv4固定）"
+  ok "~/irodori_tts_v4（過去テイク再現用のv4.1-Small / v4-Large・タグv4固定）"
 else
-  missing "~/irodori_tts_v4（標準のv4.1-Small用。導入: .claude/skills/seedance/irodori_setup.sh）"
+  missing "~/irodori_tts_v4（過去テイク再現用のv4.1-Small / v4-Large。導入: .claude/skills/seedance/irodori_setup.sh）"
 fi
 [ -d "$HOME/voicevox_engine" ] && ok "~/voicevox_engine" || missing "~/voicevox_engine（VOICEVOXヘッドレスエンジン）"
 

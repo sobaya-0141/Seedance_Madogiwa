@@ -21,15 +21,29 @@
 
 | エンジン | モデル | ライセンス |
 |---|---|---|
-| Irodori-TTS | `Aratako/Irodori-TTS-v4.1-Small`（標準）／`Aratako/Irodori-TTS-v5-Small`（2026-12-08導入・試聴比較中） | MIT（v4-Largeのみ＋Gemma Terms of Use。下記クレジット欄参照） |
+| Irodori-TTS | `Aratako/Irodori-TTS-v5-Small`（2026-12-08〜標準。過去テイクの再現は`v4.1-Small`・`v4-Large`） | MIT（v4-Largeのみ＋Gemma Terms of Use。下記クレジット欄参照） |
 | VoxCPM2 | `openbmb/VoxCPM2`（voxcpm 2.0.3） | Apache-2.0 |
 | Qwen3-TTS | `Qwen/Qwen3-TTS-12Hz-1.7B-Base`（qwen-tts 0.1.1） | Apache-2.0 |
 
 3エンジンとも動画内クレジットは不要（VOICEVOXだけが対象）。本人の声のクローンについてのルール（下記）はどのエンジンでも同じ。
 
-## Irodori-TTSの標準設定（2026-11-23〜・動画／ゲーム共通）
+## Irodori-TTSの標準設定（2026-12-08〜・動画／ゲーム共通）
 
-共同開発者リポジトリ（K9i-0/madogiwa-multimedia-universe、コミット`3621468a`）で全話者の比較試聴（計86本）を経て確定した設定を取り込んだもの。`irodori_speak.sh`は第5・第6引数（話速倍率・尺秒数）を省略するとこの設定で生成する。
+- **モデル**: **全キャラ統一で `Aratako/Irodori-TTS-v5-Small`**（2026-12-07公開・MIT・約1.19B。そば屋も含む）。2026-12-08に福ギュン・やめたろうで v5-Small／v4-Large の比較サンプル（短いことば・普通・長い文章の3パターン、既定シード、タグなし）を作り、ユーザーの試聴で v5-Small を標準に決めた。旧標準の`v4.1-Small`・旧々標準の`v4-Large`は過去作品の再現や明示比較のときだけ`IRODORI_TTS_CHECKPOINT=Aratako/Irodori-TTS-v4.1-Small`のように指定して使う（下記「旧標準（v4.1-Small）の設定」）。
+- **速度（M4 Max・CPU版・福ギュン、2026-12-08実測）**: 1本あたりの実行時間（モデル読み込み込み）は v5-Small 約12〜20秒／v4-Large 約26〜28秒。読み込みを除いた合成だけだと v5-Small 1.5〜2.1秒／v4-Large 3.8〜5.5秒で約2.5倍速い。
+- **本文CFG・生成尺**: 上流の既定のまま（本文CFG 3・尺は尺予測器が決める。`irodori_speak.sh`は何も渡さない）。旧標準の本文CFG 4.0と文字数別の生成尺倍率はv4.1-Small向けの値なのでv5には掛けない。必要なら`IRODORI_CFG_SCALE_TEXT`・`IRODORI_DURATION_SCALE`・第5引数（話速倍率）・第6引数（尺秒数）で明示する（上流の目安: 読み飛ばし・誤読は本文CFGを少し上げる、遅く丁寧にするなら生成尺倍率1.1〜1.2）。
+- **シード**: 下の配役表の既定シード・サブシードをそのまま使う（v4.1-Small時代に選んだ値だが、v5でも福ギュン100・やめたろう7で比較して採用された）。
+- **演技の指定（v5の新機能）**: 本文中のタグ（`[cheerful, animated]おはようございます！`、`<whisper>…</whisper>`など。英語の短い演技指示）と、参照音声と併用できるStyle caption（`IRODORI_STYLE_CAPTION="明るく元気な話し方。"`）で演技を指定できる。上流によれば「タグなしだと平板な読みになりやすく、冒頭に1つ付けるだけでも変わる」。通常会話はタグなしから始め、平板なときにタグを1つ足す。v4の絵文字制御・`--caption`は廃止され、参照音声なしの声作りは`--voice-caption`になった。
+- **透かし**: v5の出力にはSilentCipherの不可聴透かしが自動で入る（上流の仕様）。
+- **上流の評価（モデルカード）**: 漢字の読み正解率 v5-Small 95.1% / v4.1-Small 93.4% / v4-Large 92.8%。短い参照音声1本での話者類似度（JVS CAM++）も v5-Small 0.694 / v4-Large 0.671 と上回る。
+- **コードが2系統**: 上流のv5コードはv5のチェックポイント専用で、v4.1-Small・v4-Largeを読めない（v4系のコードは上流のタグ`v4`）。`~/irodori_tts`（上流main・自動更新）をv5用、`~/irodori_tts_v4`（タグ`v4`固定・更新しない）をv4系用に置き、`irodori_speak.sh`がチェックポイント名で使い分ける。設置・更新は`.claude/skills/seedance/irodori_setup.sh`（v5の依存`sentencepiece 0.1.99`はPython 3.12向けのwheelが無くcmakeでビルドされるため、cmakeが無い端末では一時venvのcmakeでビルドする）。
+- **後処理**: そば屋は従来どおり`sobaya_monsterize.sh`。その他の話者は、ピークが0.98以上（クリップ寸前）のテイクだけ`ffmpeg -af volume=-2dB`で一定ゲインを下げる。生成後の早送り・カットでの尺合わせは既定にしない。
+- **リテイクの順番**: 誤読・語尾の引き伸ばし・バブリング・早口化があれば、かな表記の修正 → サブシードへの切り替え（下表）→ 演技タグ・生成尺倍率の微調整、の順で直す。
+- **記録**: モデル・参照音声・シード・タグ/Style caption・本文CFG・生成尺倍率（または話速/尺秒数）・実測長を`script.md`等に残す（`irodori_speak.sh`のOK行にすべて出力される）。
+
+### 旧標準（v4.1-Small）の設定（2026-11-23〜12-07）
+
+共同開発者リポジトリ（K9i-0/madogiwa-multimedia-universe、コミット`3621468a`）で全話者の比較試聴（計86本）を経て確定した設定を取り込んだもの。`irodori_speak.sh`はv4系（`IRODORI_TTS_CHECKPOINT=Aratako/Irodori-TTS-v4.1-Small`等）を指定し、第5・第6引数（話速倍率・尺秒数）を省略するとこの設定で生成する（過去テイクの再現用）。
 
 - **モデル**: **全キャラ統一で `Aratako/Irodori-TTS-v4.1-Small`**（そば屋も含む。`v4-Large`は短文で反復・崩れたバブリングが多く、速度も6〜8倍遅いため標準から外した）。`v4-Large`は過去作品の再現や明示比較のときだけ`IRODORI_TTS_CHECKPOINT=Aratako/Irodori-TTS-v4-Large`で使う。
 - **本文CFG**: `4.0`（3.0より明瞭で台本に忠実、5.0より抑揚が自然）。`IRODORI_CFG_SCALE_TEXT`で上書きできる。
@@ -42,20 +56,6 @@
   | `n <= 5`（極短文） | `0.50` | 福ギュン`0.45` / やめ太郎・そば屋`0.50` / おかやまん・よーたん`0.55` |
 
 - **caption**: 通常会話は付けない（ニュース読みや明示的な演技指定のときだけ短く付ける）。長いcaptionを「余計な発話を防ぐ」目的で重ねない（自動尺予測にも影響するため）。
-- **後処理**: そば屋は従来どおり`sobaya_monsterize.sh`。その他の話者は、ピークが0.98以上（クリップ寸前）のテイクだけ`ffmpeg -af volume=-2dB`で一定ゲインを下げる。生成後の早送り・カットでの尺合わせは既定にしない。
-- **リテイクの順番**: 誤読・語尾の引き伸ばし・バブリング・早口化があれば、かな表記の修正 → サブシードへの切り替え（下表）→ 生成尺倍率の微調整、の順で直す。
-- **記録**: モデル・参照音声・シード・caption・本文CFG・生成尺倍率（または話速/尺秒数）・実測長を`script.md`等に残す（`irodori_speak.sh`のOK行にすべて出力される）。
-
-## Irodori-TTS v5-Small（2026-12-08導入・試聴比較中）
-
-`Aratako/Irodori-TTS-v5-Small`（2026-12-07公開・MIT・約1.19B）を`irodori_speak.sh`で使えるようにした。**標準は試聴比較で決めるまで`v4.1-Small`のまま**で、v5は`IRODORI_TTS_CHECKPOINT=Aratako/Irodori-TTS-v5-Small`を付けたときだけ使う。
-
-- **コードが2系統になった**: 上流のv5コードはv5のチェックポイント専用で、v4.1-Small・v4-Largeを読めない（v4系のコードは上流のタグ`v4`）。`~/irodori_tts`（上流main・自動更新）をv5用、`~/irodori_tts_v4`（タグ`v4`固定・更新しない）をv4系用に置き、`irodori_speak.sh`がチェックポイント名で使い分ける。設置・更新は`.claude/skills/seedance/irodori_setup.sh`（v5の依存`sentencepiece 0.1.99`はPython 3.12向けのwheelが無くcmakeでビルドされるため、cmakeが無い端末では一時venvのcmakeでビルドする）。
-- **v5の既定設定**: 本文CFG・生成尺は上流の既定（本文CFG 3・尺は尺予測器のまま）。上の「標準設定」の本文CFG 4.0と文字数別の生成尺倍率はv4.1-Small向けの値なのでv5には自動で掛けない（`IRODORI_CFG_SCALE_TEXT`・`IRODORI_DURATION_SCALE`・第5/第6引数で明示すれば効く）。
-- **v5の新機能**: 本文中のタグ（`[cheerful, animated]おはようございます！`、`<whisper>…</whisper>`など。英語の短い演技指示）と、参照音声と併用できるStyle caption（`IRODORI_STYLE_CAPTION="明るく元気な話し方。"`）で演技を指定できる。上流によれば「タグなしだと平板な読みになりやすく、冒頭に1つ付けるだけでも変わる」。v4の絵文字制御・`--caption`は廃止され、参照音声なしの声作りは`--voice-caption`になった。
-- **透かし**: v5の出力にはSilentCipherの不可聴透かしが自動で入る（上流の仕様）。
-- **上流の評価（モデルカード）**: 漢字の読み正解率 v5-Small 95.1% / v4.1-Small 93.4% / v4-Large 92.8%。短い参照音声1本での話者類似度（JVS CAM++）も v5-Small 0.694 / v4-Large 0.671 と上回る。
-- 2026-12-08に福ギュン・やめたろうで v5-Small／v4-Large の比較サンプル（短いことば・普通・長い文章の3パターン、既定シード、タグなし）を作成。ユーザーの試聴結果で標準を切り替えるかを決め、切り替えるときはこの節と上の「標準設定」（v5向けのCFG・生成尺）を書き直す。
 
 ## 配役
 
@@ -121,7 +121,7 @@ VOICEVOXの利用規約により、VOICEVOX音声を使った動画等を公開�
 VOICEVOX:中国うさぎ / VOICEVOX:白上虎太郎
 ```
 
-各音源キャラクターには個別の利用規約がある（商用利用可否など）。新しい話者を配役に加えるときはVOICEVOX公式サイトで当該キャラの規約を確認すること。Irodori-TTSのコードはMITライセンス。使用モデルは`Aratako/Irodori-TTS-v4.1-Small`（2026-11-23〜全キャラ統一。`irodori_speak.sh`の既定値）。2026-12-08導入の`Aratako/Irodori-TTS-v5-Small`もMIT（テキスト・キャプションのエンコーダはModernBERTでGemmaを含まない）で、出力にはSilentCipherの透かしが入る。2026-09-29〜11-22の既定だった`Aratako/Irodori-TTS-v4-Large`はテキストエンコーダにT5Gemma 2を含むため**Gemma Terms of Use**（https://huggingface.co/Aratako/Irodori-TTS-v4-Large の`GEMMA_TERMS_OF_USE.md`・`GEMMA_PROHIBITED_USE_POLICY.md`。なりすまし・誤情報・ディープフェイク用途の禁止）が適用され、過去テイクの再現で使うときはこれに従う。どのモデルでも上記「参照音声の扱い」の本人同意ルールを守る。過去テイクのシード再現は`IRODORI_TTS_CHECKPOINT`で当時のモデルを指定する。
+各音源キャラクターには個別の利用規約がある（商用利用可否など）。新しい話者を配役に加えるときはVOICEVOX公式サイトで当該キャラの規約を確認すること。Irodori-TTSのコードはMITライセンス。使用モデルは`Aratako/Irodori-TTS-v5-Small`（2026-12-08〜全キャラ統一。`irodori_speak.sh`の既定値）でMIT（テキスト・キャプションのエンコーダはModernBERTでGemmaを含まない）。出力にはSilentCipherの透かしが入る。2026-11-23〜12-07の既定だった`Aratako/Irodori-TTS-v4.1-Small`もMIT。2026-09-29〜11-22の既定だった`Aratako/Irodori-TTS-v4-Large`はテキストエンコーダにT5Gemma 2を含むため**Gemma Terms of Use**（https://huggingface.co/Aratako/Irodori-TTS-v4-Large の`GEMMA_TERMS_OF_USE.md`・`GEMMA_PROHIBITED_USE_POLICY.md`。なりすまし・誤情報・ディープフェイク用途の禁止）が適用され、過去テイクの再現で使うときはこれに従う。どのモデルでも上記「参照音声の扱い」の本人同意ルールを守る。過去テイクのシード再現は`IRODORI_TTS_CHECKPOINT`で当時のモデルを指定する。
 
 ## 音声パラメータの目安（VOICEVOX）
 

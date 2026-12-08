@@ -332,8 +332,8 @@ Seedanceはプロンプト内の日本語セリフ引用や添付音声につら
 - **1.5倍速候補**: Irodori-TTSは話速倍率（duration-scale）ではなく**第6引数の尺直指定**で作る（短文では尺予測の余りが大きく、倍率だと等速より長い間延びテイクになることがあるため）。標準テイクは生成尺倍率0.85（約1.18倍速）なので、指定値は **`(標準テイク実測長 − 0.3) ÷ 1.27 ＋ 0.3` 秒**（トリムが残す前後の無音約0.3秒は速度に関係なく一定なので、発話部分だけを換算する。例: 標準1.22秒 → 1.02秒）。**実発話9文字以下のセリフは標準テイクがすでに0.70/0.50で詰めてあるので、1.5倍速候補の代わりにサブシード（`VOICE_CAST.md`）の標準テイクを2本目の候補にする**（ファイル名は`_seed<N>.wav`）。VOICEVOXは第4引数の話速`1.5`で作る。
 - **語尾切れチェック**: 1.5倍速候補は末尾が自然に減衰して終わっているか確認する（波形末尾の音量がおおむね-40dBまで落ちて終わっているか。大きい音のまま終わっていたら語尾が切れているので、尺を+0.05〜0.1秒して再生成する）。
 - そば屋は両候補ともmonsterize加工まで済ませてから提示する（正典の声は加工後のため）。
-- VOICEVOXはエンジン未起動なら自動起動する（設置場所は`~/voicevox_engine/`）。Irodori-TTSは`~/irodori_tts`（v5以降用）と`~/irodori_tts_v4`（v4.1-Small・v4-Large用）に設置済みであること（無いマシンでは`.claude/skills/seedance/irodori_setup.sh`で両方を設置する。1文あたり数十秒〜数分かかる）。
-- **Irodori-TTSのバージョン**: 上流のv5コードはv4系のモデルを読めないため、コードを2系統置く（`VOICE_CAST.md`「Irodori-TTS v5-Small」）。`irodori_speak.sh`はチェックポイント名で使うコードを選び、v5以降用の`~/irodori_tts`だけ実行時に上流（GitHub）を確認して自動で更新する（チェックは24時間に1回。`~/irodori_tts_v4`はタグ`v4`に固定）。v5-Smallは`IRODORI_TTS_CHECKPOINT=Aratako/Irodori-TTS-v5-Small`で使え、本文中のタグ（`[cheerful, animated]…`）と`IRODORI_STYLE_CAPTION`で演技を指定できる（試聴比較中。標準はまだv4.1-Small）。使用モデルは**プロジェクト正典の`Aratako/Irodori-TTS-v4.1-Small`**（2026-11-23〜全キャラ統一。そば屋も含む）で、スクリプトの既定値として固定している。**モデルや参照音声が変わるとシードによる過去テイクの再現はできなくなる**ため、過去ランのテイク（2026-09-29〜11-22の`v4-Large`等で生成したもの）を再現したいときは`IRODORI_TTS_CHECKPOINT=<当時のモデル>`（Dialogue audio表のmodel記録参照）を指定して実行する。自動更新を止めたいときは`IRODORI_TTS_NO_UPDATE=1`。v4-Largeを使う場合はGemma Terms of Use（なりすまし・ディープフェイク禁止）が適用される。どのモデルでも参照音声は`VOICE_CAST.md`の本人同意の範囲でのみ使う。
+- VOICEVOXはエンジン未起動なら自動起動する（設置場所は`~/voicevox_engine/`）。Irodori-TTSは`~/irodori_tts`（標準のv5以降用）と`~/irodori_tts_v4`（過去テイク再現用のv4.1-Small・v4-Large）に設置済みであること（無いマシンでは`.claude/skills/seedance/irodori_setup.sh`で両方を設置する。1文あたり数十秒〜数分かかる）。
+- **Irodori-TTSのバージョン**: 上流のv5コードはv4系のモデルを読めないため、コードを2系統置く（`VOICE_CAST.md`「Irodori-TTS v5-Small」）。`irodori_speak.sh`はチェックポイント名で使うコードを選び、v5以降用の`~/irodori_tts`だけ実行時に上流（GitHub）を確認して自動で更新する（チェックは24時間に1回。`~/irodori_tts_v4`はタグ`v4`に固定）。使用モデルは**プロジェクト正典の`Aratako/Irodori-TTS-v5-Small`**（2026-12-08〜全キャラ統一。そば屋も含む）で、スクリプトの既定値として固定している。本文中のタグ（`[cheerful, animated]…`）と`IRODORI_STYLE_CAPTION`で演技を指定できる。**モデルや参照音声が変わるとシードによる過去テイクの再現はできなくなる**ため、過去ランのテイク（2026-09-29〜11-22の`v4-Large`、11-23〜12-07の`v4.1-Small`で生成したもの）を再現したいときは`IRODORI_TTS_CHECKPOINT=<当時のモデル>`（Dialogue audio表のmodel記録参照）を指定して実行する。自動更新を止めたいときは`IRODORI_TTS_NO_UPDATE=1`。v4-Largeを使う場合はGemma Terms of Use（なりすまし・ディープフェイク禁止）が適用される。どのモデルでも参照音声は`VOICE_CAST.md`の本人同意の範囲でのみ使う。
 - 両スクリプトは合成後に**前後の無音を自動トリム**する（先頭約0.1秒・末尾約0.2秒だけ残す。長い無音はSeedanceの口パク開始位置を狂わせるため）。Dialogue audio表に記録する再生時間はトリム後の値を使う。
 - **ファイル名**: 候補は`clipN_lineM_<char>_1.0x.wav` / `clipN_lineM_<char>_1.5x.wav`、確定後の最終ファイルは`clipN_lineM_<char>.wav`（N=クリップ番号、M=クリップ内の発話順、char=キャラ名小文字。例: `clip1_line2_sobaya.wav`）。台本ファイル・画像と同じ階層に置く。
 - 生成テキストは**実際に発話される日本語のセリフそのまま**を渡す（英訳やローマ字にしない）。イントネーションがおかしい場合は読み仮名に直したテキストで再生成してよい（台本上の表記は変えない）。
@@ -353,7 +353,7 @@ Seedanceはプロンプト内の日本語セリフ引用や添付音声につら
 ### 生成手順 — フェーズ3: 確定（最終ファイルの用意）
 
 - 採用テイクを正式名 `clipN_lineM_<char>.wav` にコピーして最終ファイルとする。
-- Dialogue audio表には**採用テイクのエンジン・パラメータ（model、seed、speedまたはseconds）と実測長**を記録する（例: `Irodori-TTS (Irodori-TTS-v4.1-Small, ref: Yametaro_voice.wav, seed 7, duration_scale 0.85, text_cfg 4.0)` / `Irodori-TTS (Irodori-TTS-v4.1-Small, ref: Yametaro_voice.wav, seed 7, seconds 0.91, text_cfg 4.0)` / `VoxCPM2 (ref: Fukuchan_voice.wav, seed 42)` / `Qwen3-TTS-1.7B (ref: Okayaman_voice.wav, seed 42)`。`tts_candidates.md`のVoice列をそのまま使える。model・duration_scale・text_cfgは`irodori_speak.sh`のOK行に出力される。モデルが変わるとシード再現ができないため必ず残す）。
+- Dialogue audio表には**採用テイクのエンジン・パラメータ（model、seed、speedまたはseconds）と実測長**を記録する（例: `Irodori-TTS (Irodori-TTS-v5-Small, ref: Yametaro_voice.wav, seed 7, text_cfg default)` / `Irodori-TTS (Irodori-TTS-v5-Small, ref: Yametaro_voice.wav, seed 7, seconds 0.91, text_cfg default)` / `VoxCPM2 (ref: Fukuchan_voice.wav, seed 42)` / `Qwen3-TTS-1.7B (ref: Okayaman_voice.wav, seed 42)`。`tts_candidates.md`のVoice列をそのまま使える。model・duration_scale・text_cfgは`irodori_speak.sh`のOK行に出力される。モデルが変わるとシード再現ができないため必ず残す）。
 - 不採用の候補ファイル（`_1.0x.wav` / `_1.5x.wav` / `_seed<N>.wav` / `_irodori_*.wav` / `_voxcpm2.wav` / `_qwen3.wav`）と`tts_candidates.md` / `.json`はラン専用ディレクトリから削除する（CapCut入力表が参照しないファイルを成果物に残さない）。
 
 ### script.mdへの記載（Dialogue audio表・必須）
@@ -365,7 +365,7 @@ Seedanceはプロンプト内の日本語セリフ引用や添付音声につら
 
 | File | Clip | Character | Voice (engine) | Line (ja) | Duration |
 |------|------|-----------|----------------|-----------|----------|
-| clip1_line1_sobaya.wav | 1 | Sobaya | Irodori-TTS (Irodori-TTS-v4.1-Small, ref: Sobaya_voice.wav, seed 42, duration_scale 0.70) + monsterize | 快適です！ | 1.8s |
+| clip1_line1_sobaya.wav | 1 | Sobaya | Irodori-TTS (Irodori-TTS-v5-Small, ref: Sobaya_voice.wav, seed 42) + monsterize | 快適です！ | 1.8s |
 | clip1_line2_yotan.wav  | 1 | Yotan  | VOICEVOX (style 100) | ロックだぜ。 | 1.5s |
 ```
 

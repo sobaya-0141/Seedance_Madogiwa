@@ -3,7 +3,8 @@
 # 使い方: irodori_speak.sh "セリフテキスト" 出力ファイル.wav 参照音声.wav [シード値] [話速倍率] [尺秒数]
 # 参照音声はキャラごとに 02_CHARACTERS/VOICE_CAST.md（正典）で指定された <キャラ>_voice.wav を使う。
 # 事前学習は不要（毎回の合成時に参照音声を渡すゼロショット方式）。
-# 話速倍率を省略すると2026-11-23の全話者標準（02_CHARACTERS/VOICE_CAST.md）で生成する:
+# 話速倍率を省略すると、v5は上流の既定（本文CFG 3・尺は尺予測器）で生成する（2026-12-08〜の標準）。
+# v4系を指定したときは2026-11-23の旧標準（02_CHARACTERS/VOICE_CAST.md「旧標準」）で生成する:
 #   本文CFG 4.0、生成尺倍率（--duration-scale）を句読点・空白・記号を除く実発話文字数nから自動選択
 #   （n>=10: 0.85 / 6〜9: 0.70 / 5以下: 0.50）。環境変数 IRODORI_DURATION_SCALE で倍率を直接指定でき、
 #   IRODORI_CFG_SCALE_TEXT で本文CFGを上書きできる。
@@ -18,9 +19,9 @@
 # どちらを使うかはチェックポイント名（*-v4*）で自動で決まる。
 # mainのほうは実行時に上流（GitHub origin/main）を確認し、新バージョンが公開されていれば自動更新する
 # （チェックは24時間に1回。IRODORI_TTS_NO_UPDATE=1 で無効化できる）。v4のほうは更新しない。
-# 使用チェックポイントは全キャラ統一で Aratako/Irodori-TTS-v4.1-Small（2026-11-23ユーザー指定。
-# そば屋も含む）。v5を使うときや過去テイクをシードで再現したいときは
-# IRODORI_TTS_CHECKPOINT=Aratako/Irodori-TTS-v5-Small のようにモデルを指定する。
+# 使用チェックポイントは全キャラ統一で Aratako/Irodori-TTS-v5-Small（2026-12-08ユーザー指定。
+# そば屋も含む）。過去テイクをシードで再現したいときは
+# IRODORI_TTS_CHECKPOINT=Aratako/Irodori-TTS-v4.1-Small のように当時のモデルを指定する。
 # v5は本文中のタグ（例: "[calm, matter-of-fact]手続きは以上です。"）と
 # IRODORI_STYLE_CAPTION（話し方の説明文。参照音声と併用できる）で演技を指定できる。
 # v4-LargeはテキストエンコーダにT5Gemma 2を使うため Gemma Terms of Use が適用される
@@ -37,8 +38,8 @@ FIXSEC="${6:-}"
 [ -f "$REF" ] || { echo "ERROR: 参照音声が見つかりません: $REF" >&2; exit 1; }
 
 # --- 使用チェックポイントとコードの決定 ---
-# プロジェクト正典は v4.1-Small（02_CHARACTERS/VOICE_CAST.md 参照）。IRODORI_TTS_CHECKPOINT で上書きできる。
-DEFAULT_CKPT="Aratako/Irodori-TTS-v4.1-Small"
+# プロジェクト正典は v5-Small（02_CHARACTERS/VOICE_CAST.md 参照）。IRODORI_TTS_CHECKPOINT で上書きできる。
+DEFAULT_CKPT="Aratako/Irodori-TTS-v5-Small"
 CKPT="${IRODORI_TTS_CHECKPOINT:-$DEFAULT_CKPT}"
 case "$CKPT" in
   *-v4*)
@@ -117,8 +118,7 @@ SEED_ARGS=()
 SPEED_ARGS=()
 is_positive() { python3 -c "import sys; assert float(sys.argv[1]) > 0" "$1" 2>/dev/null; }
 
-# 本文CFG（v4系の2026-11-23標準 4.0。infer.py自体の既定は3.0）。
-# v5は標準設定がまだ無いため、指定が無ければinfer.pyの既定のまま生成する。
+# 本文CFG（v4系の旧標準 4.0。v5は指定が無ければinfer.pyの既定 3.0 のまま＝2026-12-08〜の標準）
 CFG="${IRODORI_CFG_SCALE_TEXT:-${IS_V4:+4.0}}"
 CFG_ARGS=()
 if [ -n "$CFG" ]; then
