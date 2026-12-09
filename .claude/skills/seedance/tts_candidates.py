@@ -9,7 +9,7 @@
   tts_candidates.py --jobs lines.tsv ...      # 1行1セリフ: 出力ベース<TAB>キャラ<TAB>セリフ
 
   出力ベースは拡張子なし（例: 03_SCRIPTS/44_xxx/clip1_line1_sobaya）。次の候補ができる:
-    <ベース>_irodori_std.wav     … Irodori-TTS v4.1-Small の標準テイク（irodori_speak.sh の話速省略＝VOICE_CAST.mdの標準設定）
+    <ベース>_irodori_std.wav     … Irodori-TTS v5-Small の標準テイク（irodori_speak.sh の話速省略＝VOICE_CAST.mdの標準設定）
     <ベース>_irodori_<話速>x.wav … --speeds に倍率を書いたときの追加テイク（倍率ごとに1本）
     <ベース>_voxcpm2.wav         … VoxCPM2（話速指定なし・自然な速さ）
     <ベース>_qwen3.wav           … Qwen3-TTS 1.7B（話速指定なし・自然な速さ）

@@ -114,7 +114,7 @@ Macで進める場合は、ステップ6まで仕上げて**ポータブルな�
 | MiniMax H3モデル一式 | 動画生成本体 | https://huggingface.co/Comfy-Org/MiniMax-H3 （ComfyUI用リパック） / https://huggingface.co/MiniMaxAI/MiniMax-H3 （オリジナル） / https://www.minimax.io/news/minimax-h3-open-source |
 | Ollama + Qwen3-VL | キーフレーム画像の検証（ローカルVLM） | https://ollama.com/download / https://ollama.com/library/qwen3-vl |
 | draw-things-cli + Qwen Image Edit 2511 | キーフレーム画像の生成 | https://docs.drawthings.ai/ （`dt_generate.sh`が未導入時に手順を表示する） |
-| Irodori-TTS / VOICEVOXエンジン | セリフ音声 | https://github.com/Aratako/Irodori-TTS / https://voicevox.hiroshiba.jp/ （導入済み: `~/irodori_tts`, `~/voicevox_engine`） |
+| Irodori-TTS / VOICEVOXエンジン | セリフ音声 | https://github.com/Aratako/Irodori-TTS / https://voicevox.hiroshiba.jp/ （導入済み: `~/irodori_tts`・`~/irodori_tts_v4`（`seedance/irodori_setup.sh`）, `~/voicevox_engine`） |
 | ffmpeg | 音声パディング・結合・最終組み立て | https://ffmpeg.org/ |
 
 ### MiniMax H3のモデルファイル（ComfyUI公式チュートリアルより）

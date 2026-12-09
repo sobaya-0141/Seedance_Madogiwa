@@ -5,7 +5,7 @@
 #   ~/tts_engines/voxcpm2  … voxcpm（openbmb/VoxCPM2, Apache-2.0）
 #   ~/tts_engines/qwen3    … qwen-tts（Qwen/Qwen3-TTS-12Hz-1.7B-Base, Apache-2.0）＋候補チェック用（Whisper large-v3・CAM++話者埋め込み）
 # モデル本体は初回の合成時にHugging Faceから自動ダウンロードされる（VoxCPM2 約5GB / Qwen3-TTS 約4GB / Whisper large-v3 約3GB）。
-# Irodori-TTSは従来どおり ~/irodori_tts（irodori_speak.sh参照）。
+# Irodori-TTSは irodori_setup.sh（~/irodori_tts と ~/irodori_tts_v4。irodori_speak.sh参照）。
 set -eu
 
 DIR="${TTS_ENGINES_DIR:-$HOME/tts_engines}"
